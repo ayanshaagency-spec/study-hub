@@ -10,10 +10,17 @@ const sourceDefinitions = [
   },
   {
     key: 'chemistry',
-    documentTitle: 'FYUP Chemistry UG Syllabus 2024-25',
+    documentTitle: 'Chemistry B.Sc. NEP UG syllabus (official list: 2024-25; effective session needs confirmation)',
+    sourceUrl: 'https://msuniversity.ac.in/syllabus-new/Chemistry-B.Sc-NEP.pdf',
+    session: '2024-25 (official NEP-2020 page listing)',
+    notes: 'This Chemistry B.Sc. NEP PDF is linked from the university 2024-25 syllabus page (w.e.f. session 2023-24) and lists Semester I-VI paper/course titles and codes. It is a distinct NEP source, not the FYUP Chemistry index PDF. Before verifying for a student's FYUP programme, confirm the PDF cover/session and the college's adoption; all semester imports remain provisional.'
+  },
+  {
+    key: 'chemistry_fyup_2024_25',
+    documentTitle: 'FYUP Chemistry UG syllabus 2024-25 (official FYUP index; Year-4 content)',
     sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760357793_f9e401170b1bfadb610a.pdf',
     session: '2024-25',
-    notes: 'The official PDF text available for review shows the course tables for Semesters VII–VIII on PDF pp. 2–3 and detailed Year 4 courses beginning on p. 4. It does not expose Semester I–VI paper titles, codes, practicals, units, or topics. Semester 1 Chemistry remains pending; no syllabus content has been inferred.'
+    notes: 'This is the Chemistry PDF linked from the live FYUP index. The visible paper table covers Year-4 Semesters VII-VIII; it does not establish the Semester I-VI sequence.'
   },
   {
     key: 'physics',
@@ -39,6 +46,24 @@ const sourceDefinitions = [
 ];
 
 const provisionalPaperDefinitions = {
+  chemistry: [
+    { semester: 1, title: 'Fundamentals of Chemistry', code: '0120201', type: 'theory', locator: 'PDF table; course code B020101T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 1, title: 'Quantitative Analysis', code: '0120280', type: 'practical', locator: 'PDF table; course code B020102P', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 2, title: 'Bioorganic and Medicinal Chemistry', code: '0220201', type: 'theory', locator: 'PDF table; course code B020201T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 2, title: 'Biochemical Analysis', code: '0220280', type: 'practical', locator: 'PDF table; course code B020202P', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 3, title: 'Chemical Dynamics & Coordination Chemistry', code: '0320201', type: 'theory', locator: 'PDF table; course code B020301T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 3, title: 'Physical Analysis', code: '0320280', type: 'practical', locator: 'PDF table; course code B020302P', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 4, title: 'Quantum Mechanics and Analytical Techniques', code: '0420201', type: 'theory', locator: 'PDF table; course code B020401T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 4, title: 'Instrumental Analysis', code: '0420280', type: 'practical', locator: 'PDF table; course code B020402P', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 5, title: 'Organic Synthesis-A', code: '0520201', type: 'theory', locator: 'PDF table; course code B020501T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 5, title: 'Rearrangements and Chemistry of Group Elements', code: '0520202', type: 'theory', locator: 'PDF table; course code B020502T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 5, title: 'Qualitative Analysis', code: '0520280', type: 'practical', locator: 'PDF table; course code B020503P', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 5, title: 'Research Project', code: '0520265', type: 'project', locator: 'PDF table; course code B020504R', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 6, title: 'Organic Synthesis-B', code: '0620201', type: 'theory', locator: 'PDF table; course code B020601T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 6, title: 'Chemical Energetics and Radiochemistry', code: '0620202', type: 'theory', locator: 'PDF table; course code B020602T', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 6, title: 'Analytical Methods', code: '0620280', type: 'practical', locator: 'PDF table; course code B020603P', note: 'NEP syllabus page 2024-25; confirm current applicability.' },
+    { semester: 6, title: 'Research Project', code: '0620265', type: 'project', locator: 'PDF table; course code B020604R', note: 'NEP syllabus page 2024-25; confirm current applicability.' }
+  ],
   mathematics: [
     { semester: 1, title: 'Differential Calculus & Integral Calculus', code: '0120301', type: 'theory', locator: 'PDF p. 3' },
     { semester: 1, title: 'Practical', code: '0120380', type: 'practical', locator: 'PDF p. 3' },
