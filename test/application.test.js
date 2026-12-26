@@ -12,7 +12,7 @@ process.env.DATABASE_PATH = path.join(tempDir, 'test.sqlite');
 process.env.ADMIN_EMAIL = 'admin@example.test';
 process.env.ADMIN_PASSWORD = 'admin-test-password-2026';
 
-const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }] = await Promise.all([
+const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }, { seedBotanySemesterOneDraft }, { seedBotanyUnitOneDraft }, { seedBotanyUnitThreeDraft }, { seedBotanyUnitFourDraft }, { seedBotanyUnitFiveDraft }, { seedBotanyUnitSixDraft }, { seedBotanyUnitSevenDraft }, { seedZoologyUnitOneDraft }, { seedZoologyUnitTwoDraft }, { seedZoologyUnitThreeDraft }, { seedZoologyUnitFourDraft }, { seedZoologyUnitFiveDraft }, { seedZoologyUnitSixDraft }, { seedZoologyUnitSevenDraft }, { seedZoologyUnitEightDraft }, { seedZoologySemesterOnePracticalsDraft }, { seedZoologySemesterTwoDrafts }, { seedZoologySemesterTwoPracticalsDraft }] = await Promise.all([
   import('../server/db.js'),
   import('../server/routes.js'),
   import('../server/session-store.js'),
@@ -21,10 +21,382 @@ const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog
   import('../server/exam-revision-guides.js'),
   import('../server/chapter-study-bank.js'),
   import('../server/chapter-quality-additions.js'),
-  import('../server/chemistry-semester1.js')
+  import('../server/chemistry-semester1.js'),
+  import('../server/botany-semester1.js'),
+  import('../server/botany-unit1.js'),
+  import('../server/botany-unit3.js'),
+  import('../server/botany-unit4.js'),
+  import('../server/botany-unit5.js'),
+  import('../server/botany-unit6.js'),
+  import('../server/botany-unit7.js'),
+  import('../server/zoology-unit1.js'),
+  import('../server/zoology-unit2.js'),
+  import('../server/zoology-unit3.js'),
+  import('../server/zoology-unit4.js'),
+  import('../server/zoology-unit5.js'),
+  import('../server/zoology-unit6.js'),
+  import('../server/zoology-unit7.js'),
+  import('../server/zoology-unit8.js'),
+  import('../server/zoology-practicals-semester1.js'),
+  import('../server/zoology-semester2.js'),
+  import('../server/zoology-practicals-semester2.js')
 ]);
 const { parseNotebookTable } = await import('../src/notebook-table.js');
 const { adjacentTopicNotes, localizeNotebookBlocks, localizeNotebookText } = await import('../src/note-reader.js');
+
+test('Zoology Semester 1 Unit I is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare(`SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name
+    FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id
+    JOIN subjects s ON s.id=u.subject_id
+    WHERE n.title='Unit I: Cell Membrane, Cell Adhesion & Endomembrane System — Bilingual Teaching Draft'`);
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 25);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Phospholipid')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Cadherins')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Secretory pathway')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Receptor-mediated endocytosis')));
+  const courseId = db.prepare(`SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id
+    WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'`).get().id;
+  const result = seedZoologyUnitOneDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit II is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit II: Cytoskeleton, Mitochondria, Peroxisomes & Ribosomes — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 25);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Microtubules')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Complex II')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Mitochondrion')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Svedberg')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitTwoDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit III is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit III: Nucleus and Chromatin Structure — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 25);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Nucleosome')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('mRNA')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.toLowerCase().includes('nucleus')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Topoisomerases')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitThreeDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit IV is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit IV: Cell Cycle, Cell Division & Cell Signaling — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('G1/S')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Meiosis')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('G-protein-coupled receptors')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('GPCR')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitFourDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit V is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit V: Mendelism and Sex Determination — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Monohybrid')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('penetrance')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Drosophila melanogaster')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Barr body')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitFiveDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit VI is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit VI: Extensions of Mendelism, Genes & Environment — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 25);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('AB')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Genomic imprinting')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Heritability')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Genotype')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitSixDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit VII is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit VII: Human Chromosomes & Patterns of Inheritance — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 25);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Trisomy')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('X-linked recessive')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Pedigree')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.toLowerCase().includes('nondisjunction')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitSevenDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit VIII is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit VIII: Infectious Diseases — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Trypanosoma brucei')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Giardia duodenalis')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Wuchereria bancrofti')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Giardia')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitEightDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester I practical manual covers all four official units as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Semester I Practical Manual: Cell Biology and Cytogenetics Lab — Bilingual Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 45);
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Practical Unit I')));
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Practical Unit II')));
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Practical Unit III')));
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Practical Unit IV')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Metaphase')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Pedigree analysis')));
+  assert.ok(blocks.some((block) => block.type === 'callout' && block.title.includes('Virtual / optional')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologySemesterOnePracticalsDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(result.unitCount, 4);
+  assert.equal(findDraft.all().length, 1);
+  const practicalPaper = db.prepare("SELECT id FROM syllabus_papers WHERE subject_id=(SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 1' AND s.name='Zoology') AND paper_code='0120580' AND paper_title='Cell Biology and Cytogenetics Lab'").get(courseId);
+  assert.ok(practicalPaper);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM syllabus_units WHERE paper_id=? AND title LIKE \'Practical Unit %\'').get(practicalPaper.id).count, 4);
+});
+
+test('Zoology Semester II theory Units I–VIII are seeded as complete bilingual draft records', () => {
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const subjectId = db.prepare("SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 2' AND s.name='Zoology'").get(courseId).id;
+  const notes = db.prepare("SELECT n.id,n.title,n.status,n.syllabus_status,n.content FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id WHERE u.subject_id=? AND n.title LIKE 'Unit %: %Bilingual Teaching Draft' ORDER BY n.title").all(subjectId);
+  assert.equal(notes.length, 8);
+  for (const note of notes) {
+    assert.equal(note.status, 'draft');
+    assert.equal(note.syllabus_status, 'provisional');
+    const blocks = JSON.parse(note.content);
+    assert.ok(blocks.length >= 10);
+    assert.ok(blocks.some((block) => block.type === 'heading'));
+    assert.ok(blocks.some((block) => block.type === 'callout'));
+  }
+  const first = seedZoologySemesterTwoDrafts(db, courseId);
+  assert.equal(first.unitCount, 8);
+  const after = db.prepare("SELECT n.id,n.status,n.syllabus_status FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id WHERE u.subject_id=? AND n.title LIKE 'Unit %: %Bilingual Teaching Draft' ORDER BY n.title").all(subjectId);
+  assert.deepEqual(after.map((x)=>x.id),notes.map((x)=>x.id));
+  assert.equal(after.length,8);
+  assert.equal(after.every((x)=>x.status==='draft' && x.syllabus_status==='provisional'),true);
+});
+
+test('Zoology Semester II practical lab manual covers all four syllabus units as an idempotent draft', () => {
+  const courseId=db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const subjectId=db.prepare("SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 2' AND s.name='Zoology'").get(courseId).id;
+  const note=db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id WHERE u.subject_id=? AND n.title='Semester II Practical Manual: Physiological, Biochemical & Hematology Lab — Bilingual Draft'").get(subjectId);
+  assert.ok(note);
+  assert.equal(note.status,'draft');
+  assert.equal(note.syllabus_status,'provisional');
+  const blocks=JSON.parse(note.content);
+  assert.ok(blocks.length>=45);
+  assert.ok(blocks.some(x=>x.type==='heading'&&x.text.includes('Practical Unit I')));
+  assert.ok(blocks.some(x=>x.type==='heading'&&x.text.includes('Practical Unit II')));
+  assert.ok(blocks.some(x=>x.type==='heading'&&x.text.includes('Practical Unit III')));
+  assert.ok(blocks.some(x=>x.type==='heading'&&x.text.includes('Practical Unit IV')));
+  assert.ok(blocks.some(x=>x.type==='callout'&&x.title.includes('Editorial and safety')));
+  const result=seedZoologySemesterTwoPracticalsDraft(db,courseId);
+  assert.equal(result.noteId,note.id);
+  assert.equal(result.unitCount,4);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM syllabus_units WHERE paper_id=? AND title LIKE 'Practical Unit %'").get(result.paperId).count,4);
+});
+
+test('Botany Semester 1 Unit II is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare(`SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name
+    FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id
+    JOIN subjects s ON s.id=u.subject_id
+    WHERE n.title='Unit II: Microbial World — Bilingual Teaching Draft'`);
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 20);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Gram-positive')));
+  assert.ok(blocks.some((block) => block.type === 'diagram'));
+  const courseId = db.prepare(`SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id
+    WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'`).get().id;
+  const result = seedBotanySemesterOneDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Botany Semester 1 Unit I is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit I: Heritage Botany & Instrumentation — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 25);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Phase-contrast')));
+  assert.ok(blocks.some((block) => block.type === 'formula' && block.latex.includes('varepsilon')));
+  assert.ok(blocks.some((block) => block.type === 'diagram'));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedBotanyUnitOneDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Botany Semester 1 Unit III Phycology is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit III: Phycology — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Floridean starch')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Polysiphonia')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Nostoc is a cyanobacterium')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedBotanyUnitThreeDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Botany Semester 1 Unit IV Mycology is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit IV: Mycology — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Saccharomyces')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Rhizopus')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Parasexuality is a non-meiotic route')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Deuteromycotina')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedBotanyUnitFourDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Botany Semester 1 Unit V mushroom, lichen and mycorrhiza is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit V: Mushroom Cultivation, Lichenology & Mycorrhiza — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Agaricus bisporus')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Lichen thallus')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Hartig net')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedBotanyUnitFiveDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Botany Semester 1 Unit VI plant pathology is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit VI: Plant Pathology — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Primary inoculum survives')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Phytoalexins')));
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Bordeaux mixture')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedBotanyUnitSixDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Botany Semester 1 Unit VII diseases and control is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit VII: Diseases and Control — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Alternaria solani')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Phytophthora infestans')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Xanthomonas citri')));
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Integrated disease management')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedBotanyUnitSevenDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
 
 test('bilingual note content switches display language without changing stored blocks', () => {
   const source = [
@@ -602,6 +974,12 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
   assert.equal(imageResponse.status, 200);
   assert.match(imageResponse.headers.get('content-type'), /image\/png/);
   const content = [{ type: 'heading', text: 'Test draft' }, { type: 'formula', latex: 'x^2' }, { type: 'image', assetId: uploaded.data.id }];
+  const prematureCreate = await request('/admin/content/notes', {
+    method: 'POST',
+    cookie: adminCookie,
+    body: { parentId: topic.id, title: 'Premature published note', language: 'en', content, status: 'published', syllabus_status: 'provisional' }
+  });
+  assert.equal(prematureCreate.status, 400);
   const draft = await request('/admin/content/notes', {
     method: 'POST',
     cookie: adminCookie,
@@ -611,6 +989,27 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
   assert.equal((await request('/notes')).data.notes.some((note) => note.id === draft.data.id), false);
   assert.equal((await request('/notes?search=Integration%20test%20note')).data.notes.some((note) => note.id === draft.data.id), false);
   assert.equal((await request(`/notes/${draft.data.id}`)).status, 404);
+  const prematurePublish = await request(`/admin/content/notes/${draft.data.id}`, {
+    method: 'PUT',
+    cookie: adminCookie,
+    body: { status: 'published', title: 'Edited integration test note', content }
+  });
+  assert.equal(prematurePublish.status, 400);
+  const editorialApproval = await request(`/admin/notes/${draft.data.id}/editorial`, {
+    method: 'PUT',
+    cookie: adminCookie,
+    body: {
+      editorialStatus: 'approved',
+      authoringMethod: 'ai_assisted',
+      reviewerNotes: 'Automated integration fixture approval for publication gate.',
+      checklist: {
+        academicAccuracy: true, syllabusAlignment: true, naturalLanguage: true,
+        bilingualParity: true, examplesAndSolutions: true, formulasAndDerivations: true,
+        diagramsAndLabels: true, examReadiness: true, sourceCitation: true
+      }
+    }
+  });
+  assert.equal(editorialApproval.status, 200);
   assert.equal((await request(`/admin/content/notes/${draft.data.id}`, {
     method: 'PUT',
     cookie: adminCookie,

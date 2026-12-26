@@ -1175,6 +1175,9 @@ export function registerRoutes(app, db) {
         } catch {
           return res.status(400).json({ error: 'Note content must be a valid list of content blocks.' });
         }
+        if (values.status === 'published') {
+          return res.status(400).json({ error: 'Approve the note through editorial review before publishing it.' });
+        }
       }
       const columns = Object.keys(values);
       const insert = db.prepare(`INSERT INTO ${resource.table}(${columns.join(',')}) VALUES(${columns.map(() => '?').join(',')})`);
@@ -1214,6 +1217,15 @@ export function registerRoutes(app, db) {
           if (!Array.isArray(JSON.parse(values.content))) throw new Error();
         } catch {
           return res.status(400).json({ error: 'Note content must be a valid list of content blocks.' });
+        }
+      }
+      if (req.params.type === 'notes' && values.status === 'published') {
+        const existing = db.prepare('SELECT status FROM notes WHERE id=?').get(id);
+        if (existing && existing.status !== 'published') {
+          const editorial = db.prepare('SELECT editorial_status FROM note_editorial_reviews WHERE note_id=?').get(id);
+          if (editorial?.editorial_status !== 'approved') {
+            return res.status(400).json({ error: 'Approve the note through editorial review before publishing it.' });
+          }
         }
       }
       const columns = Object.keys(values);
