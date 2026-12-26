@@ -86,3 +86,34 @@ Continue on feat/zoology-semester1-unit2-notes. Complete the official Zoology Se
 - Latest branch commit: `d66c236a5a202969840f8bc7d3bec402950029ed`.
 - A workflow run has not yet appeared for this latest commit in the GitHub Actions run lookup. Do not report the new manual's tests/build as passed until CI runs and succeeds.
 - No PR was merged; no deployment, production DB operation, or student-data change was performed.
+
+
+## Latest full-scope continuation — 26 December 2026
+### Official Zoology source refresh
+- Rechecked the university's current syllabus index: https://msuniversity.ac.in/academic-syllabus/syllabus-2024-25-w.e.f.-session-2023-24-
+- The live index links the current Zoology PDF at https://msuniversity.ac.in/uploads/pdflist/pdf/1760426965_946a7738e555f84fb702.pdf . The older stored PDF URL is no longer the live index target.
+- Refreshed the Zoology source registry in `server/syllabus-seed.js`. The PDF cover states the first three UG years under NEP 2020 effective from 2023–24; the index labels the listing 2024–25. College/session adoption must still be confirmed per student.
+- Official PDF maps Semester II theory to `0220501` / `B050201T`, Biochemistry and Physiology, and practical to `0220580` / `B050202P/R`. Theory outline is on PDF viewer pp. 13–14; practical outline on pp. 16–17.
+
+### Zoology Semester II content added on this branch
+- Added `server/zoology-semester2.js`: eight bilingual teacher-style draft notes for the official Semester II theory units: biomolecules; enzyme action/regulation; carbohydrate/lipid metabolism; protein/nucleotide metabolism; digestion/respiration; circulation/excretion; nervous system/endocrinology; muscular system.
+- Each unit includes the official topic map, bilingual explanations, diagrams/tables/formula or worked interpretation where appropriate, revision prompts and explicit draft/review status.
+- Added safe transactional/idempotent seeding linked to existing Semester II Zoology paper `0220501`. Existing non-draft notes are not overwritten.
+- Added `server/zoology-practicals-semester2.js`: four-unit bilingual practical manual for `0220580`, covering hematology/physiological measurements, histology/muscle/reflex, biomolecule models and qualitative biochemical tests, and virtual labs.
+- Practical guidance includes blank observation records, safety/consent/SOP caveats for blood, urine, reagents and human participation, virtual/optional caveats, result prompts and viva questions. It is educational, not diagnostic.
+- Wired both seeders into `server/db.js` and added integration tests for eight theory notes, four practical units, draft/provisional status and idempotence.
+- Refreshed the Zoology source URL in the registry to the currently linked university PDF.
+
+### Latest validation state
+- Earlier CI run #76 (51937769659) passed npm ci, npm test and npm run build for the prior combined stack through Zoology Semester I Unit VIII.
+- The new Semester I practical manual and Semester II additions were committed after run #76. No subsequent workflow run/status check is currently present for the latest head `3ae97cb46004a66521bbb3bc7967e6ecd90f16ed`; the new tests/build must be treated as pending until CI validates that exact commit.
+- PR #14 remains open, draft, mergeable and not merged. PR #11–13 also remain open and unmerged. No production deployment or production database access/change occurred.
+
+### Whole-project completion scope — still open
+- The repository already contains a functioning React/Vite + Express + SQLite app, student/admin flows, note reader, syllabus manager, video library, bookmarks/progress, MCQ quiz attempts and backup routines. This is not the same as saying all academic content or production QA is complete.
+- Semester I coverage is mixed across subjects: Math/Physics/Chemistry existing material; Botany Units I–VII drafts; Zoology theory Units I–VIII and practical manual drafts. Verify actual review/publish state before release.
+- Zoology Semester II theory and practical content is now drafted on this branch only; not published.
+- Remaining: Zoology Semesters III–VI theory/practicals; Botany Semesters II–VI and all practicals; Mathematics, Physics and Chemistry all remaining semester theory/practical/project content with current-session source validation; official syllabus/college combination checks; comprehensive MCQ/mock bank coverage; video curation with verified links; student/admin workflow audit; security, accessibility, mobile/A4 print, backup-restore and production release validation.
+- Chemistry Semester I–VI source-session applicability remains unresolved; legacy syllabus content must not be labelled current without official confirmation.
+- Do not invent PYQs, official exam patterns, video URLs, college subject combinations or experimental results.
+- Keep newly authored content draft/provisional until subject-expert editorial approval and syllabus applicability confirmation. Do not merge or deploy without explicit user authorization.
