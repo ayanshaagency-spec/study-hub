@@ -12,7 +12,7 @@ process.env.DATABASE_PATH = path.join(tempDir, 'test.sqlite');
 process.env.ADMIN_EMAIL = 'admin@example.test';
 process.env.ADMIN_PASSWORD = 'admin-test-password-2026';
 
-const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }, { seedBotanySemesterOneDraft }, { seedBotanyUnitOneDraft }, { seedBotanyUnitThreeDraft }, { seedBotanyUnitFourDraft }, { seedBotanyUnitFiveDraft }, { seedBotanyUnitSixDraft }, { seedBotanyUnitSevenDraft }, { seedZoologyUnitOneDraft }, { seedZoologyUnitTwoDraft }, { seedZoologyUnitThreeDraft }, { seedZoologyUnitFourDraft }, { seedZoologyUnitFiveDraft }, { seedZoologyUnitSixDraft }, { seedZoologyUnitSevenDraft }, { seedZoologyUnitEightDraft }, { seedZoologySemesterOnePracticalsDraft }] = await Promise.all([
+const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }, { seedBotanySemesterOneDraft }, { seedBotanyUnitOneDraft }, { seedBotanyUnitThreeDraft }, { seedBotanyUnitFourDraft }, { seedBotanyUnitFiveDraft }, { seedBotanyUnitSixDraft }, { seedBotanyUnitSevenDraft }, { seedZoologyUnitOneDraft }, { seedZoologyUnitTwoDraft }, { seedZoologyUnitThreeDraft }, { seedZoologyUnitFourDraft }, { seedZoologyUnitFiveDraft }, { seedZoologyUnitSixDraft }, { seedZoologyUnitSevenDraft }, { seedZoologyUnitEightDraft }, { seedZoologySemesterOnePracticalsDraft }, { seedZoologySemesterTwoDrafts }] = await Promise.all([
   import('../server/db.js'),
   import('../server/routes.js'),
   import('../server/session-store.js'),
@@ -37,7 +37,8 @@ const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog
   import('../server/zoology-unit6.js'),
   import('../server/zoology-unit7.js'),
   import('../server/zoology-unit8.js'),
-  import('../server/zoology-practicals-semester1.js')
+  import('../server/zoology-practicals-semester1.js'),
+  import('../server/zoology-semester2.js')
 ]);
 const { parseNotebookTable } = await import('../src/notebook-table.js');
 const { adjacentTopicNotes, localizeNotebookBlocks, localizeNotebookText } = await import('../src/note-reader.js');
@@ -222,6 +223,27 @@ test('Zoology Semester I practical manual covers all four official units as an i
   const practicalPaper = db.prepare("SELECT id FROM syllabus_papers WHERE subject_id=(SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 1' AND s.name='Zoology') AND paper_code='0120580' AND paper_title='Cell Biology and Cytogenetics Lab'").get(courseId);
   assert.ok(practicalPaper);
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM syllabus_units WHERE paper_id=? AND title LIKE \'Practical Unit %\'').get(practicalPaper.id).count, 4);
+});
+
+test('Zoology Semester II theory Units I–VIII are seeded as complete bilingual draft records', () => {
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const subjectId = db.prepare("SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 2' AND s.name='Zoology'").get(courseId).id;
+  const notes = db.prepare("SELECT n.id,n.title,n.status,n.syllabus_status,n.content FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id WHERE u.subject_id=? AND n.title LIKE 'Unit %: %Bilingual Teaching Draft' ORDER BY n.title").all(subjectId);
+  assert.equal(notes.length, 8);
+  for (const note of notes) {
+    assert.equal(note.status, 'draft');
+    assert.equal(note.syllabus_status, 'provisional');
+    const blocks = JSON.parse(note.content);
+    assert.ok(blocks.length >= 10);
+    assert.ok(blocks.some((block) => block.type === 'heading'));
+    assert.ok(blocks.some((block) => block.type === 'callout'));
+  }
+  const first = seedZoologySemesterTwoDrafts(db, courseId);
+  assert.equal(first.unitCount, 8);
+  const after = db.prepare("SELECT n.id,n.status,n.syllabus_status FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id WHERE u.subject_id=? AND n.title LIKE 'Unit %: %Bilingual Teaching Draft' ORDER BY n.title").all(subjectId);
+  assert.deepEqual(after.map((x)=>x.id),notes.map((x)=>x.id));
+  assert.equal(after.length,8);
+  assert.equal(after.every((x)=>x.status==='draft' && x.syllabus_status==='provisional'),true);
 });
 
 test('Botany Semester 1 Unit II is seeded as an idempotent unpublished bilingual draft', () => {
