@@ -107,3 +107,6 @@ NODE_ENV=production SESSION_SECRET=<secret> DATABASE_PATH=<database-path> DATABA
 ```
 
 The deployment platform must terminate HTTPS and forward requests through exactly one trusted proxy; the app sets `Secure`, HTTP-only, same-site cookies in production. Keep the SQLite directory outside public web paths. Before deploying, verify that the remote branch contains the reviewed local changes (the current working tree has uncommitted changes), configure and test off-site backups, check account/resource naming to avoid creating a duplicate service, and approve any paid resources. This repository has not been deployed, and no production database operation is authorized.
+## Human-quality notes and editorial review
+
+Study Hub notes follow a teacher-led writing standard: natural Hindi and English explanations, step-by-step worked examples, correct formulas, useful diagrams and exam-oriented practice. AI-assisted drafting is allowed, but content provenance must remain honest; AI-assisted work must not be represented as personally human-authored. Admins can record editorial status, provenance, a nine-point review checklist and an append-only review history. Editorial approval is separate from note publication and official syllabus verification. See [Human-quality notes guide](docs/HUMAN_QUALITY_NOTES.md).
