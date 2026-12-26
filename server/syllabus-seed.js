@@ -52,10 +52,10 @@ const sourceDefinitions = [
   },
   {
     key: 'zoology',
-    documentTitle: 'FYUP Zoology UG Syllabus 2024-25 (index label; PDF basis amended by GO dated 2024-09-02)',
-    sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760358171_4f5640716c4608180aed.pdf',
-    session: '2024-25',
-    notes: 'The PDF identifies the four-year FYUP and cites the UP common-minimum-syllabus amendment GO dated 2024-09-02; the semester-wise paper table is on PDF p. 3. Semester I-VI paper titles, numeric paper codes, course codes, and theory/practical types were transcribed from that table. Detailed unit/topic pages and practical procedures have not yet been reviewed; all imported paper records remain provisional pending those checks.'
+    documentTitle: 'Zoology UG NEP syllabus (university index: 2024-25; PDF cover: first three UG years, effective 2023-24)',
+    sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760426965_946a7738e555f84fb702.pdf',
+    session: '2023-24 onward (PDF cover; confirm college adoption)',
+    notes: 'Rechecked against the current university syllabus index and its linked Zoology-B.Sc. PDF. The PDF cover states the first three UG years under NEP-2020 effective from session 2023-24; the semester-wise paper table is on PDF p. 3. Paper titles/codes for Semesters I-VI are transcribed from that table. Detailed theory/practical outlines are being reviewed semester by semester. The university index labels this listing 2024-25; affiliated-college adoption for each student session must still be confirmed. Keep syllabus verification provisional until that check.'
   }
 ];
 
