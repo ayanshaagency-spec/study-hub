@@ -24,6 +24,7 @@ import { seedZoologyUnitFiveDraft } from './zoology-unit5.js';
 import { seedZoologyUnitSixDraft } from './zoology-unit6.js';
 import { seedZoologyUnitSevenDraft } from './zoology-unit7.js';
 import { seedZoologyUnitEightDraft } from './zoology-unit8.js';
+import { seedZoologySemesterOnePracticalsDraft } from './zoology-practicals-semester1.js';
 
 assertProductionConfiguration();
 
@@ -448,5 +449,6 @@ seedZoologyUnitFiveDraft(db, courseId);
 seedZoologyUnitSixDraft(db, courseId);
 seedZoologyUnitSevenDraft(db, courseId);
 seedZoologyUnitEightDraft(db, courseId);
+seedZoologySemesterOnePracticalsDraft(db, courseId);
 appendSemesterOneStudyBanks(db, courseId);
 appendChapterQualityDiagrams(db, courseId);
