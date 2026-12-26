@@ -21,6 +21,20 @@ const sourceDefinitions = [
     sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760358267_f4469f4647e21de1c098.pdf',
     session: '2025-26',
     notes: 'Reviewed the official FYUP Physics semester overview (PDF pp. 3 and 6), Semester I theory outline (PDF pp. 8–9), and practical lab/virtual experiment lists (PDF pp. 10–11). Paper titles, codes, types, and the eight numbered theory-unit headings/content were checked. Practical experiment titles were checked but are not yet structured as syllabus topics or study guides. Other semester sections were not reviewed.'
+  },
+  {
+    key: 'botany',
+    documentTitle: 'FYUP Botany UG Syllabus (index: 2024-25; PDF effective: 2025-26)',
+    sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760357773_c5a70e538ede21ca46fb.pdf',
+    session: '2025-26',
+    notes: 'The official PDF cover states the four-year FYUP syllabus is effective from session 2025-26, while the live university index labels the link 2024-25. Semester I-VI paper titles, course codes, and theory/practical/project types were transcribed from the semester-wise table on PDF p. 2. Detailed unit/topic pages and practical procedures have not yet been reviewed; all imported paper records remain provisional pending those checks.'
+  },
+  {
+    key: 'zoology',
+    documentTitle: 'FYUP Zoology UG Syllabus 2024-25 (index label; PDF basis amended by GO dated 2024-09-02)',
+    sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760358171_4f5640716c4608180aed.pdf',
+    session: '2024-25',
+    notes: 'The PDF identifies the four-year FYUP and cites the UP common-minimum-syllabus amendment GO dated 2024-09-02; the semester-wise paper table is on PDF p. 3. Semester I-VI paper titles, numeric paper codes, course codes, and theory/practical types were transcribed from that table. Detailed unit/topic pages and practical procedures have not yet been reviewed; all imported paper records remain provisional pending those checks.'
   }
 ];
 
@@ -55,6 +69,40 @@ const provisionalPaperDefinitions = {
     { semester: 6, title: 'Solid State & Nuclear Physics', code: '0620101', type: 'theory', locator: 'PDF pp. 3, 7' },
     { semester: 6, title: 'Analog & Digital Principles & Applications', code: '0620102', type: 'theory', locator: 'PDF pp. 3, 7' },
     { semester: 6, title: 'Analog & Digital Circuits', code: '0620180', type: 'practical', locator: 'PDF pp. 3, 7' }
+  ],
+  botany: [
+    { semester: 1, title: 'Microbiology & Plant Pathology', code: 'B040101T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 1, title: 'Techniques in Microbiology & Plant Pathology', code: 'B040102P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 2, title: 'Archegoniates & Plant Architecture', code: 'B040201T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 2, title: 'Land Plants Architecture', code: 'B040202P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 3, title: 'Flowering Plants Identification & Aesthetic Characteristics', code: 'B040301T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 3, title: 'Plant Identification Technology', code: 'B040302P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 4, title: 'Economic Botany, Ethnomedicine & Phytochemistry', code: 'B040401T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 4, title: 'Commercial Botany & Phytochemical Analysis', code: 'B040402P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Plant Physiology, Metabolism & Biochemistry', code: 'B040501T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Molecular Biology & Bioinformatics', code: 'B040502T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Experiments in Physiology, Biochemistry & Molecular Biology', code: 'B040503P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Project-I', code: 'B040504R', type: 'project', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Cytogenetics, Plant Breeding & Nanotechnology', code: 'B040601T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Ecology & Environment', code: 'B040602T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Cytogenetics, Conservation & Environment Management', code: 'B040603P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Project-II', code: 'B040604R', type: 'project', locator: 'PDF p. 2' }
+  ],
+  zoology: [
+    { semester: 1, title: 'Cytology, Genetics and Infectious Diseases', code: '0120501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050101T.' },
+    { semester: 1, title: 'Cell Biology and Cytogenetics Lab', code: '0120580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050102P.' },
+    { semester: 2, title: 'Biochemistry and Physiology', code: '0220501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050201T.' },
+    { semester: 2, title: 'Physiological, Biochemical & Hematology Lab', code: '0220580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050202P/R.' },
+    { semester: 3, title: 'Molecular Biology, Bioinstrumentation & Biotechniques', code: '0320501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050301T.' },
+    { semester: 3, title: 'Bioinstrumentation & Molecular Biology Lab', code: '0320580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050302P.' },
+    { semester: 4, title: 'Gene Technology, Immunology and Computational Biology', code: '0420501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050401T.' },
+    { semester: 4, title: 'Genetic Engineering and Counselling Lab', code: '0420580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050402P/R.' },
+    { semester: 5, title: 'Diversity of Non-Chordates, Parasitology and Economic Zoology', code: '0520501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050501T.' },
+    { semester: 5, title: 'Diversity of Chordates and Comparative Anatomy', code: '0520502', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050502T.' },
+    { semester: 5, title: 'Lab on Virtual Dissection, Anatomy, Economic Zoology and Parasitology', code: '0520580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050503P.' },
+    { semester: 6, title: 'Evolutionary and Developmental Biology', code: '0620501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050601T.' },
+    { semester: 6, title: 'Ecology, Ethology, Environmental Science and Wildlife', code: '0620502', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050602T.' },
+    { semester: 6, title: 'Lab on Environmental Science, Behavioural Ecology, Developmental Biology, Wildlife and Ethology', code: '0620580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050603P.' }
   ]
 };
 
