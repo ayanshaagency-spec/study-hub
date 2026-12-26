@@ -23,11 +23,13 @@ export function assertProductionConfiguration(env = process.env) {
   }
   if (typeof databasePath !== 'string' || !path.isAbsolute(databasePath)) {
     problems.push('DATABASE_PATH must be an absolute path.');
-  } else if (!ephemeralDev && path.resolve(databasePath) === localDatabasePath) {
-    problems.push('DATABASE_PATH must not point to the local development database.');
+  } else if (!ephemeralDev && (path.resolve(databasePath) === localDatabasePath || path.resolve(databasePath).startsWith('/tmp/'))) {
+    problems.push('Temporary or local DATABASE_PATH requires STUDY_HUB_EPHEMERAL_DEV=true.');
   }
   if (typeof backupDirectory !== 'string' || !path.isAbsolute(backupDirectory)) {
     problems.push('DATABASE_BACKUP_DIR must be an absolute path.');
+  } else if (!ephemeralDev && path.resolve(backupDirectory).startsWith('/tmp/')) {
+    problems.push('Temporary DATABASE_BACKUP_DIR requires STUDY_HUB_EPHEMERAL_DEV=true.');
   } else if (typeof databasePath === 'string' && path.resolve(backupDirectory) === path.resolve(databasePath)) {
     problems.push('DATABASE_BACKUP_DIR must be different from DATABASE_PATH.');
   }
