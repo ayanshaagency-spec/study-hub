@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { createHash } from 'node:crypto';
 
 const resources = {
   universities: { table: 'universities', fields: ['name', 'location'] },
@@ -122,9 +123,21 @@ function validatePaperVerification({ verificationStatus, paperTitle, academicSes
 }
 
 export function registerRoutes(app, db) {
+  db.exec(`CREATE TABLE IF NOT EXISTS auth_rate_limits (
+    bucket_key TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL,
+    window_started_at INTEGER NOT NULL,
+    blocked_until INTEGER NOT NULL DEFAULT 0
+  );`);
+
   app.get('/api/health', (req, res) => res.json({ ok: true }));
 
   app.post('/api/auth/register', async (req, res, next) => {
+    const retryAfter = consumeAuthAttempt(db, req, 'register');
+    if (retryAfter) {
+      res.set('Retry-After', String(retryAfter));
+      return res.status(429).json({ error: 'Too many registration attempts. Please try again later.' });
+    }
     try {
       const { name, email, password } = req.body ?? {};
       if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 100) {
@@ -152,6 +165,11 @@ export function registerRoutes(app, db) {
   });
 
   app.post('/api/auth/login', async (req, res, next) => {
+    const retryAfter = consumeAuthAttempt(db, req, 'login');
+    if (retryAfter) {
+      res.set('Retry-After', String(retryAfter));
+      return res.status(429).json({ error: 'Too many sign-in attempts. Please try again later.' });
+    }
     try {
       const { email, password } = req.body ?? {};
       if (typeof email !== 'string' || typeof password !== 'string') {
@@ -164,6 +182,7 @@ export function registerRoutes(app, db) {
       req.session.regenerate((error) => {
         if (error) return next(error);
         req.session.user = cleanUser(user);
+        clearAuthAttempts(db, req, 'login');
         return res.json({ user: req.session.user });
       });
     } catch (error) {
