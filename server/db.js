@@ -17,6 +17,7 @@ import { seedBotanyUnitSevenDraft } from './botany-unit7.js';
 import { seedBotanyUnitSixDraft } from './botany-unit6.js';
 import { seedBotanyUnitFiveDraft } from './botany-unit5.js';
 import { seedZoologyUnitOneDraft } from './zoology-unit1.js';
+import { seedZoologyUnitTwoDraft } from './zoology-unit2.js';
 
 assertProductionConfiguration();
 
@@ -434,5 +435,6 @@ seedBotanyUnitSevenDraft(db, courseId);
 seedBotanyUnitSixDraft(db, courseId);
 seedBotanyUnitFiveDraft(db, courseId);
 seedZoologyUnitOneDraft(db, courseId);
+seedZoologyUnitTwoDraft(db, courseId);
 appendSemesterOneStudyBanks(db, courseId);
 appendChapterQualityDiagrams(db, courseId);
