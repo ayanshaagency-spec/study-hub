@@ -115,12 +115,18 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
     row.course_name === 'B.Sc.' && row.semester_name === 'Semester 1');
   assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Mathematics'));
   assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Chemistry'));
+  assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Botany'));
+  assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Zoology'));
   const syllabus = await request('/syllabus', { cookie: studentCookie });
   assert.deepEqual(syllabus.data.semesters.map((semester) => semester.name), [
     'Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5', 'Semester 6'
   ]);
   const initialPapers = syllabus.data.semesters.flatMap((semester) => semester.papers);
-  assert.equal(new Set(initialPapers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 18);
+  assert.equal(new Set(initialPapers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 30);
+  for (const semester of syllabus.data.semesters) {
+    assert.deepEqual(new Set(semester.papers.map((paper) => paper.subject_name)),
+      new Set(['Mathematics', 'Physics', 'Chemistry', 'Botany', 'Zoology']));
+  }
   assert.ok(initialPapers.some((paper) => paper.subject_name === 'Mathematics' &&
     paper.paper_title === 'Differential Calculus & Integral Calculus' && paper.paper_code === '0120301' &&
     paper.verification_status === 'verified'));
@@ -640,8 +646,8 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
 
   const syllabusAdmin = await request('/admin/syllabus', { cookie: adminCookie });
   assert.ok(syllabusAdmin.data.papers.length > 18);
-  assert.equal(new Set(syllabusAdmin.data.papers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 18);
-  assert.equal(syllabusAdmin.data.sources.length, 4);
+  assert.equal(new Set(syllabusAdmin.data.papers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 30);
+  assert.equal(syllabusAdmin.data.sources.length, 8);
   const mathPaper = syllabusAdmin.data.papers.find((paper) => paper.subject_name === 'Mathematics' && paper.semester_name === 'Semester 1');
   const mathCourseId = db.prepare(`SELECT y.course_id FROM subjects s JOIN semesters se ON se.id=s.semester_id
     JOIN academic_years y ON y.id=se.year_id WHERE s.id=?`).get(mathPaper.subject_id).course_id;

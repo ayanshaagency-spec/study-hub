@@ -10,10 +10,31 @@ const sourceDefinitions = [
   },
   {
     key: 'chemistry',
-    documentTitle: 'FYUP Chemistry UG Syllabus 2024-25',
+    documentTitle: 'B.Sc. Chemistry FYUP-NEP syllabus (PDF session: 2022-23; legacy source)',
+    sourceUrl: 'https://msuniversity.ac.in/syllabus-new/Chemistry-B.Sc-NEP.pdf',
+    session: '2022-23',
+    notes: 'This older university Chemistry FYUP PDF contains the Semester I-VI paper table (PDF pp. 1-2) and unit/practical outlines. It is retained only as a legacy content source for provisional mapping; do not treat it as the current syllabus for 2025-26 or 2026-27. The separate Chemistry document linked from the live FYUP index as 2024-25 is recorded under chemistry_current_index and its accessible content covers Year-4 Semesters VII-VIII only. Confirm an applicable current Semester I-VI syllabus before upgrading any Chemistry record to verified.'
+  },
+  {
+    key: 'chemistry_current_index',
+    documentTitle: 'FYUP Chemistry UG syllabus 2024-25 (official index listing; Year-4 content)',
     sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760357793_f9e401170b1bfadb610a.pdf',
     session: '2024-25',
-    notes: 'The official PDF text available for review shows the course tables for Semesters VII–VIII on PDF pp. 2–3 and detailed Year 4 courses beginning on p. 4. It does not expose Semester I–VI paper titles, codes, practicals, units, or topics. Semester 1 Chemistry remains pending; no syllabus content has been inferred.'
+    notes: 'This is the Chemistry PDF currently linked from the official FYUP index under 2024-25. Its visible paper table covers Year-4 Semesters VII-VIII; it does not provide the Semester I-VI sequence needed for this catalogue. Retain as an official listed source but do not use it to verify Semesters I-VI.'
+  },
+  {
+    key: 'chemistry_nep_2024_25',
+    documentTitle: 'Chemistry B.Sc. NEP syllabus (official 2024-25 UG page)',
+    sourceUrl: 'https://msuniversity.ac.in/syllabus-new/Chemistry-B.Sc-NEP.pdf',
+    session: '2024-25 (official NEP-2020 page listing)',
+    notes: 'The university Syllabus 2024-25 (w.e.f. session 2023-24) page links Chemistry-B.Sc-NEP. Its paper tables identify Semester I–VI course titles/codes and course eligibility. Recheck the exact PDF cover/effective date and college adoption notice before assigning this as the current FYUP core syllabus; keep distinct from the FYUP index Year-4 document.'
+  },
+  {
+    key: 'botany_nep_2024_25',
+    documentTitle: 'Botany UG syllabus (official 2024-25 / w.e.f. 2023-24)',
+    sourceUrl: 'https://msuniversity.ac.in/syllabus-new/2024-25/U.G%20Botnay.pdf',
+    session: '2024-25 (official page w.e.f. session 2023-24)',
+    notes: 'The university Syllabus 2024-25 page lists this separate Botany UG file. It contains year/semester structure and content not identical in title layout to the FYUP index Botany PDF. Preserve as a separate source and compare paper codes, academic level, and course structure before merging any data into the FYUP catalogue.'
   },
   {
     key: 'physics',
@@ -21,6 +42,20 @@ const sourceDefinitions = [
     sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760358267_f4469f4647e21de1c098.pdf',
     session: '2025-26',
     notes: 'Reviewed the official FYUP Physics semester overview (PDF pp. 3 and 6), Semester I theory outline (PDF pp. 8–9), and practical lab/virtual experiment lists (PDF pp. 10–11). Paper titles, codes, types, and the eight numbered theory-unit headings/content were checked. Practical experiment titles were checked but are not yet structured as syllabus topics or study guides. Other semester sections were not reviewed.'
+  },
+  {
+    key: 'botany',
+    documentTitle: 'FYUP Botany UG Syllabus (index: 2024-25; PDF effective: 2025-26)',
+    sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760357773_c5a70e538ede21ca46fb.pdf',
+    session: '2025-26',
+    notes: 'The official PDF cover states the four-year FYUP syllabus is effective from session 2025-26, while the live university index labels the link 2024-25. Semester I-VI paper titles, course codes, and theory/practical/project types were transcribed from the semester-wise table on PDF p. 2. Detailed unit/topic pages and practical procedures have not yet been reviewed; all imported paper records remain provisional pending those checks.'
+  },
+  {
+    key: 'zoology',
+    documentTitle: 'FYUP Zoology UG Syllabus 2024-25 (index label; PDF basis amended by GO dated 2024-09-02)',
+    sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760358171_4f5640716c4608180aed.pdf',
+    session: '2024-25',
+    notes: 'The PDF identifies the four-year FYUP and cites the UP common-minimum-syllabus amendment GO dated 2024-09-02; the semester-wise paper table is on PDF p. 3. Semester I-VI paper titles, numeric paper codes, course codes, and theory/practical types were transcribed from that table. Detailed unit/topic pages and practical procedures have not yet been reviewed; all imported paper records remain provisional pending those checks.'
   }
 ];
 
@@ -55,6 +90,58 @@ const provisionalPaperDefinitions = {
     { semester: 6, title: 'Solid State & Nuclear Physics', code: '0620101', type: 'theory', locator: 'PDF pp. 3, 7' },
     { semester: 6, title: 'Analog & Digital Principles & Applications', code: '0620102', type: 'theory', locator: 'PDF pp. 3, 7' },
     { semester: 6, title: 'Analog & Digital Circuits', code: '0620180', type: 'practical', locator: 'PDF pp. 3, 7' }
+  ],
+  chemistry: [
+    { semester: 1, title: 'Fundamentals of Chemistry', code: '0120201', type: 'theory', locator: 'PDF pp. 1–2' , note: 'Course code B020101T; legacy 2022-23 source only.' },
+    { semester: 1, title: 'Quantitative Analysis', code: '0120280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020102P; legacy 2022-23 source only.' },
+    { semester: 2, title: 'Bioorganic and Medicinal Chemistry', code: '0220201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020201T; legacy 2022-23 source only.' },
+    { semester: 2, title: 'Biochemical Analysis', code: '0220280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020202P; legacy 2022-23 source only.' },
+    { semester: 3, title: 'Chemical Dynamics & Coordination Chemistry', code: '0320201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020301T; legacy 2022-23 source only.' },
+    { semester: 3, title: 'Physical Analysis', code: '0320280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020302P; legacy 2022-23 source only.' },
+    { semester: 4, title: 'Quantum Mechanics and Analytical Techniques', code: '0420201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020401T; legacy 2022-23 source only.' },
+    { semester: 4, title: 'Instrumental Analysis', code: '0420280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020402P; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Organic Synthesis-A', code: '0520201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020501T; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Rearrangements and Chemistry of Group Elements', code: '0520202', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020502T; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Qualitative Analysis', code: '0520280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020503P; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Research Project', code: '0520265', type: 'project', locator: 'PDF pp. 1–2', note: 'Course code B020504R; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Organic Synthesis-B', code: '0620201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020601T; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Chemical Energetics and Radiochemistry', code: '0620202', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020602T; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Analytical Methods', code: '0620280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020603P; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Research Project', code: '0620265', type: 'project', locator: 'PDF pp. 1–2', note: 'Course code B020604R; legacy 2022-23 source only.' }
+  ],
+  botany: [
+    { semester: 1, title: 'Microbiology & Plant Pathology', code: 'B040101T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 1, title: 'Techniques in Microbiology & Plant Pathology', code: 'B040102P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 2, title: 'Archegoniates & Plant Architecture', code: 'B040201T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 2, title: 'Land Plants Architecture', code: 'B040202P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 3, title: 'Flowering Plants Identification & Aesthetic Characteristics', code: 'B040301T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 3, title: 'Plant Identification Technology', code: 'B040302P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 4, title: 'Economic Botany, Ethnomedicine & Phytochemistry', code: 'B040401T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 4, title: 'Commercial Botany & Phytochemical Analysis', code: 'B040402P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Plant Physiology, Metabolism & Biochemistry', code: 'B040501T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Molecular Biology & Bioinformatics', code: 'B040502T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Experiments in Physiology, Biochemistry & Molecular Biology', code: 'B040503P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 5, title: 'Project-I', code: 'B040504R', type: 'project', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Cytogenetics, Plant Breeding & Nanotechnology', code: 'B040601T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Ecology & Environment', code: 'B040602T', type: 'theory', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Cytogenetics, Conservation & Environment Management', code: 'B040603P', type: 'practical', locator: 'PDF p. 2' },
+    { semester: 6, title: 'Project-II', code: 'B040604R', type: 'project', locator: 'PDF p. 2' }
+  ],
+  zoology: [
+    { semester: 1, title: 'Cytology, Genetics and Infectious Diseases', code: '0120501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050101T.' },
+    { semester: 1, title: 'Cell Biology and Cytogenetics Lab', code: '0120580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050102P.' },
+    { semester: 2, title: 'Biochemistry and Physiology', code: '0220501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050201T.' },
+    { semester: 2, title: 'Physiological, Biochemical & Hematology Lab', code: '0220580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050202P/R.' },
+    { semester: 3, title: 'Molecular Biology, Bioinstrumentation & Biotechniques', code: '0320501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050301T.' },
+    { semester: 3, title: 'Bioinstrumentation & Molecular Biology Lab', code: '0320580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050302P.' },
+    { semester: 4, title: 'Gene Technology, Immunology and Computational Biology', code: '0420501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050401T.' },
+    { semester: 4, title: 'Genetic Engineering and Counselling Lab', code: '0420580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050402P/R.' },
+    { semester: 5, title: 'Diversity of Non-Chordates, Parasitology and Economic Zoology', code: '0520501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050501T.' },
+    { semester: 5, title: 'Diversity of Chordates and Comparative Anatomy', code: '0520502', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050502T.' },
+    { semester: 5, title: 'Lab on Virtual Dissection, Anatomy, Economic Zoology and Parasitology', code: '0520580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050503P.' },
+    { semester: 6, title: 'Evolutionary and Developmental Biology', code: '0620501', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050601T.' },
+    { semester: 6, title: 'Ecology, Ethology, Environmental Science and Wildlife', code: '0620502', type: 'theory', locator: 'PDF p. 3', note: 'Course code B050602T.' },
+    { semester: 6, title: 'Lab on Environmental Science, Behavioural Ecology, Developmental Biology, Wildlife and Ethology', code: '0620580', type: 'practical', locator: 'PDF p. 3', note: 'Course code B050603P.' }
   ]
 };
 
