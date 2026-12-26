@@ -16,7 +16,7 @@ const resources = {
 const noteSelect = `SELECT n.id,n.topic_id,n.title,n.language,n.content,n.status,n.syllabus_status,n.updated_at,
   COALESCE(editorial.editorial_status,'draft') AS editorial_status,
   COALESCE(editorial.authoring_method,'unknown') AS authoring_method,
-  editorial.reviewer_notes,editorial.reviewed_at,editorial.approved_at,
+  editorial.reviewer_notes,editorial.checklist_json,editorial.reviewed_at,editorial.approved_at,
   COALESCE(st.title,t.name) AS topic_name,COALESCE(su.title,u.name) AS unit_name,
   COALESCE(linked_subject.name,s.name) AS subject_name,s.id AS subject_id
   FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id
