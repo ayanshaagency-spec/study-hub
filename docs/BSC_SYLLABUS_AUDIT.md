@@ -1,0 +1,57 @@
+# B.Sc. syllabus audit — PCM + PCB
+
+Audit date: 2026-12-26  
+University: Maa Shakumbhari University, Saharanpur  
+Scope: B.Sc. Semesters I–VI for Mathematics, Physics, Chemistry, Botany and Zoology.
+
+## Important verification rule
+
+The university's live FYUP index is the source of record for available syllabus documents. A document listed there is not automatically the latest applicable syllabus for every admission session. As of this audit, the index does **not** list a complete 2026–27 set for all five subjects. Do not label any subject/session "current 2026–27" without a newer university notice or approved document. Keep the academic-session label and source locator with every paper/unit.
+
+Official index: https://msuniversity.ac.in/academic-syllabus/syllabus-fyup
+
+## Official-source inventory
+
+| Subject | Entry on official FYUP index | What was verified | Content gate |
+|---|---|---|---|
+| Mathematics | FYUP Mathematics UG Syllabus 2024–25 | Existing project audit records the paper overview, Semester I theory units and practical outline as reviewed against the official PDF. The PDF index/cover session mismatch (index 2024–25, cover 2025–26) is already documented in the app. | Semesters II–VI remain provisional until each paper, unit and practical is checked against the PDF. Do not mark them verified from title/code transcription alone. |
+| Physics | FYUP Physics 2025–26 | Official index explicitly lists a 2025–26 document. Existing project audit records Semester I paper overview, eight theory units and practical experiment titles as reviewed. | Semesters II–VI and topic-level practical guides require page-by-page review before publication as verified. |
+| Chemistry | FYUP Chemistry UG syllabus 2024–25 | The linked 28-page PDF opens with Year-4 Semester VII/VIII Honours content. It is not sufficient evidence for the Semester I–VI core syllabus. Existing Semester I project content is based on a 2022–23 source. | Do not label existing Semester I notes or the 2024–25 Year-4 PDF as a verified current Semesters I–VI sequence. Locate the applicable Chemistry core syllabus/college circular and verify it before replacing or extending content. |
+| Botany | FYUP Botany UG Syllabus 2024–25 | Official index lists the document. Searchable PDF text exposes semester-wise papers through Semester VI, including theory and practical/project components; the course introduction states Biology/Biotechnology at 10+2 as a prerequisite. | Treat the paper-title map as a transcription lead, not a completed unit audit. Verify every unit and practical page before marking topics verified. |
+| Zoology | FYUP Zoology UG Syllabus 2024–25 | Official index lists the document. PDF identifies the four-year FYUP and amended UP common-minimum-syllabus basis. Semester I–VI paper and practical titles/codes are visible in its semester table. | Detailed units and practicals must be page-checked against the actual paper. Note and resolve any paper-code/title inconsistencies in the source before import. |
+
+## Direct university source links
+
+- [FYUP official syllabus index](https://msuniversity.ac.in/academic-syllabus/syllabus-fyup)
+- [Mathematics FYUP PDF](https://msuniversity.ac.in/uploads/pdflist/pdf/1760357998_abcaaa0f1dd1c37bb6fa.pdf)
+- [Physics FYUP 2025–26 PDF](https://msuniversity.ac.in/uploads/pdflist/pdf/1760358267_f4469f4647e21de1c098.pdf)
+- [Chemistry FYUP 2024–25 PDF](https://msuniversity.ac.in/uploads/pdflist/pdf/1760357793_f9e401170b1bfadb610a.pdf)
+- [Botany FYUP 2024–25 PDF](https://msuniversity.ac.in/uploads/pdflist/pdf/1760357773_c5a70e538ede21ca46fb.pdf)
+- [Zoology FYUP 2024–25 PDF](https://msuniversity.ac.in/uploads/pdflist/pdf/1760358171_4f5640716c4608180aed.pdf)
+
+## Stream mapping for the Study Hub catalogue
+
+These are catalogue groupings requested for the product, not a claim that every MSU college offers every combination in the same way:
+
+- PCM: Mathematics, Physics, Chemistry.
+- PCB: Botany, Zoology, Chemistry.
+- Chemistry is shared in the app catalogue, but the student's college/session and approved subject combination must be confirmed before assigning a paper to an individual student.
+
+The official university courses page lists B.Sc. subject offerings including Botany, Chemistry, Mathematics and Microbiology; course availability and subject combinations can differ by affiliated college. See https://msuniversity.ac.in/academics/courses.
+
+## Import and publication gates
+
+1. Preserve the existing SQLite database, student accounts, bookmarks, progress, notes and published syllabus records.
+2. Add/repair syllabus sources and semester papers additively; never overwrite a verified record with an unverified transcription.
+3. Record source title, academic session, PDF URL, PDF page number, paper code, theory/practical type and verification status for every imported item.
+4. Use three statuses consistently:
+   - `verified`: the exact official page and paper/unit text were checked.
+   - `provisional`: title/code or partial transcription exists but the page/topic has not been checked.
+   - `needs-confirmation`: the available source is session-inapplicable, incomplete or internally inconsistent.
+5. Build bilingual notes, diagrams, worked examples, MCQs and practical guides only after the unit/topic mapping is verified. Mark authored practice questions as original; never call them previous-year questions without an original paper source.
+6. Keep lecture links unpublished until the exact subject/unit, language, source and embed permission are checked.
+7. Run `npm test` and `npm run build` before opening a PR. Merge only with green CI.
+
+## Current honest completion statement
+
+The app already has the notebook, bilingual content, diagrams, question bank, practice-test, syllabus registry and practical-guide features. Some Semester I material exists, especially Mathematics, Physics and Chemistry. This audit does **not** certify all five subjects across Semesters I–VI as complete. The biggest blocker is the applicable Semester I–VI Chemistry syllabus; other subjects still need systematic unit/practical verification beyond the currently checked Semester I work.
