@@ -12,7 +12,7 @@ process.env.DATABASE_PATH = path.join(tempDir, 'test.sqlite');
 process.env.ADMIN_EMAIL = 'admin@example.test';
 process.env.ADMIN_PASSWORD = 'admin-test-password-2026';
 
-const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }, { seedBotanySemesterOneDraft }, { seedBotanyUnitOneDraft }, { seedBotanyUnitThreeDraft }, { seedBotanyUnitFourDraft }, { seedBotanyUnitFiveDraft }, { seedBotanyUnitSixDraft }, { seedBotanyUnitSevenDraft }, { seedZoologyUnitOneDraft }, { seedZoologyUnitTwoDraft }, { seedZoologyUnitThreeDraft }] = await Promise.all([
+const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }, { seedBotanySemesterOneDraft }, { seedBotanyUnitOneDraft }, { seedBotanyUnitThreeDraft }, { seedBotanyUnitFourDraft }, { seedBotanyUnitFiveDraft }, { seedBotanyUnitSixDraft }, { seedBotanyUnitSevenDraft }, { seedZoologyUnitOneDraft }, { seedZoologyUnitTwoDraft }, { seedZoologyUnitThreeDraft }, { seedZoologyUnitFourDraft }] = await Promise.all([
   import('../server/db.js'),
   import('../server/routes.js'),
   import('../server/session-store.js'),
@@ -31,7 +31,8 @@ const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog
   import('../server/botany-unit7.js'),
   import('../server/zoology-unit1.js'),
   import('../server/zoology-unit2.js'),
-  import('../server/zoology-unit3.js')
+  import('../server/zoology-unit3.js'),
+  import('../server/zoology-unit4.js')
 ]);
 const { parseNotebookTable } = await import('../src/notebook-table.js');
 const { adjacentTopicNotes, localizeNotebookBlocks, localizeNotebookText } = await import('../src/note-reader.js');
@@ -93,6 +94,25 @@ test('Zoology Semester 1 Unit III is seeded as an idempotent unpublished bilingu
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Topoisomerases')));
   const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
   const result = seedZoologyUnitThreeDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Zoology Semester 1 Unit IV is seeded as an idempotent unpublished bilingual teaching draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit IV: Cell Cycle, Cell Division & Cell Signaling — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Zoology');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('G1/S')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Meiosis')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('G-protein-coupled receptors')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('GPCR')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedZoologyUnitFourDraft(db, courseId);
   assert.equal(result.noteId, before[0].id);
   assert.equal(findDraft.all().length, 1);
 });
