@@ -115,12 +115,18 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
     row.course_name === 'B.Sc.' && row.semester_name === 'Semester 1');
   assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Mathematics'));
   assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Chemistry'));
+  assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Botany'));
+  assert.ok(semesterOneSubjects.some((row) => row.subject_name === 'Zoology'));
   const syllabus = await request('/syllabus', { cookie: studentCookie });
   assert.deepEqual(syllabus.data.semesters.map((semester) => semester.name), [
     'Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5', 'Semester 6'
   ]);
   const initialPapers = syllabus.data.semesters.flatMap((semester) => semester.papers);
-  assert.equal(new Set(initialPapers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 18);
+  assert.equal(new Set(initialPapers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 30);
+  for (const semester of syllabus.data.semesters) {
+    assert.deepEqual(new Set(semester.papers.map((paper) => paper.subject_name)),
+      new Set(['Mathematics', 'Physics', 'Chemistry', 'Botany', 'Zoology']));
+  }
   assert.ok(initialPapers.some((paper) => paper.subject_name === 'Mathematics' &&
     paper.paper_title === 'Differential Calculus & Integral Calculus' && paper.paper_code === '0120301' &&
     paper.verification_status === 'verified'));
