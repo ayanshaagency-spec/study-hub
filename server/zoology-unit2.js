@@ -48,7 +48,7 @@ export function seedZoologyUnitTwoDraft(db, courseId) {
   try {
     const subject = db.prepare("SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 1' AND s.name='Zoology'").get(courseId);
     if (!subject) throw new Error('Missing existing B.Sc. Semester 1 Zoology subject.');
-    const paper = db.prepare("SELECT id,verification_status FROM syllabus_papers WHERE subject_id=? AND paper_code='B050101T' AND paper_title='Cytology, Genetics and Infectious Diseases' ORDER BY id LIMIT 1").get(subject.id);
+    const paper = db.prepare("SELECT id,verification_status FROM syllabus_papers WHERE subject_id=? AND paper_code='0120501' AND paper_title='Cytology, Genetics and Infectious Diseases' ORDER BY id LIMIT 1").get(subject.id);
     if (!paper || !['provisional','verified'].includes(paper.verification_status)) throw new Error('Missing Zoology Semester I theory paper; refusing to seed an unlinked Unit II note.');
     const unitTitle = 'Unit II — Structure and Function of Cell Organelles II';
     db.prepare("INSERT INTO syllabus_units(paper_id,title,position,coverage_status,source_locator) SELECT ?,?,2,'pending','Zoology NEP PDF printed p. 8 / viewer p. 7; FYUP paper mapping p. 3' WHERE NOT EXISTS(SELECT 1 FROM syllabus_units WHERE paper_id=? AND title=?)").run(paper.id, unitTitle, paper.id, unitTitle);
