@@ -11,7 +11,7 @@ Last updated: 2026-12-26
 
 ## Current working branch
 - Branch: feat/zoology-semester1-unit2-notes
-- Latest implementation commit at status-file creation: 7457c589886b72ba34966ba65d8dc1a6a45c640c
+- Latest implementation commit before this status update: 74b1c595f9ef1ccc81dfdbef5a2cf474bd1e6902
 - Work is stacked on feat/zoology-semester1-unit1-notes.
 
 ## Pull requests
@@ -37,8 +37,10 @@ Last updated: 2026-12-26
 - Botany Semester I Units I–VII exist as AI-assisted draft/provisional content in PR #11; not human-reviewed or published.
 - Zoology Semester I Unit I exists as AI-assisted draft/provisional content in PR #12.
 - Zoology Semester I Unit II exists as AI-assisted draft/provisional content on this branch.
+- Zoology Semester I Unit III exists as AI-assisted draft/provisional content on this branch.
 - Zoology Unit II outline: cytoskeleton (microfilaments, microtubules, intermediate filaments), mitochondria, electron transport, oxidative phosphorylation, peroxisomes and ribosomes.
 - Unit II source locator recorded as the official MSU Zoology NEP syllabus PDF, printed page 8 / viewer page 7; FYUP Semester I paper mapping is recorded separately.
+- Unit III source locator recorded as the official MSU Zoology NEP syllabus PDF, printed page 8 / viewer page 7; its four topic groups follow the official outline.
 - College-specific session adoption and final subject-expert review remain pending. Do not mark the content verified, approved or published.
 
 ## Validation
@@ -61,4 +63,4 @@ Last updated: 2026-12-26
 9. Do not merge PRs or deploy without explicit user authorization.
 
 ## Exact next action
-Continue on feat/zoology-semester1-unit2-notes. Inspect the next Zoology Semester I unit in the official university NEP PDF, record its exact source page and topics, then implement Unit III as a substantive bilingual draft with an idempotent seeder and integration test. Keep status draft/provisional; do not merge or deploy.
+Continue on feat/zoology-semester1-unit2-notes. Inspect the official Zoology Semester I Unit IV outline, record its exact source page and topics, then implement Unit IV as a substantive bilingual draft with an idempotent seeder and integration test. Keep status draft/provisional; do not merge or deploy.
