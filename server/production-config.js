@@ -15,18 +15,19 @@ export function assertProductionConfiguration(env = process.env) {
   const backupDirectory = env.DATABASE_BACKUP_DIR;
   const adminEmail = env.ADMIN_EMAIL;
   const adminPassword = env.ADMIN_PASSWORD;
+  const ephemeralDev = env.STUDY_HUB_EPHEMERAL_DEV === 'true';
 
   if (typeof sessionSecret !== 'string' || Buffer.byteLength(sessionSecret) < 32 ||
       sessionSecret === 'development-only-secret-change-me') {
     problems.push('SESSION_SECRET must contain at least 32 bytes of private random data.');
   }
   if (typeof databasePath !== 'string' || !path.isAbsolute(databasePath)) {
-    problems.push('DATABASE_PATH must be an absolute path on persistent storage.');
-  } else if (path.resolve(databasePath) === localDatabasePath) {
+    problems.push('DATABASE_PATH must be an absolute path.');
+  } else if (!ephemeralDev && path.resolve(databasePath) === localDatabasePath) {
     problems.push('DATABASE_PATH must not point to the local development database.');
   }
   if (typeof backupDirectory !== 'string' || !path.isAbsolute(backupDirectory)) {
-    problems.push('DATABASE_BACKUP_DIR must be an absolute path on persistent storage.');
+    problems.push('DATABASE_BACKUP_DIR must be an absolute path.');
   } else if (typeof databasePath === 'string' && path.resolve(backupDirectory) === path.resolve(databasePath)) {
     problems.push('DATABASE_BACKUP_DIR must be different from DATABASE_PATH.');
   }
