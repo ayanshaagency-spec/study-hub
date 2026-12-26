@@ -138,7 +138,7 @@ test('Botany Semester 1 Unit VI plant pathology is seeded as an idempotent unpub
   assert.ok(blocks.length >= 30);
   assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Primary inoculum')));
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Phytoalexins')));
-  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Bordeaux mixture')));
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Bordeaux mixture')));
   const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
   const result = seedBotanyUnitSixDraft(db, courseId);
   assert.equal(result.noteId, before[0].id);
@@ -157,7 +157,7 @@ test('Botany Semester 1 Unit VII diseases and control is seeded as an idempotent
   assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Alternaria solani')));
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Phytophthora infestans')));
   assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Xanthomonas citri')));
-  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Integrated disease management')));
+  assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Integrated disease management')));
   const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
   const result = seedBotanyUnitSevenDraft(db, courseId);
   assert.equal(result.noteId, before[0].id);
