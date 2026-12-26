@@ -16,7 +16,7 @@ const resources = {
 const noteSelect = `SELECT n.id,n.topic_id,n.title,n.language,n.content,n.status,n.syllabus_status,n.updated_at,
   COALESCE(editorial.editorial_status,'draft') AS editorial_status,
   COALESCE(editorial.authoring_method,'unknown') AS authoring_method,
-  editorial.reviewer_notes,editorial.checklist_json,editorial.reviewed_at,editorial.approved_at,
+  editorial.reviewed_at,editorial.approved_at,
   COALESCE(st.title,t.name) AS topic_name,COALESCE(su.title,u.name) AS unit_name,
   COALESCE(linked_subject.name,s.name) AS subject_name,s.id AS subject_id
   FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id
@@ -941,7 +941,15 @@ export function registerRoutes(app, db) {
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const notes = db.prepare(`${noteSelect} ${where} ORDER BY editorial.updated_at DESC,n.updated_at DESC,n.id DESC`)
       .all(...values)
-      .map((note) => ({ ...note, content: JSON.parse(note.content), checklist: note.checklist_json ? JSON.parse(note.checklist_json) : {} }));
+      .map((note) => {
+        const review = db.prepare('SELECT reviewer_notes,checklist_json FROM note_editorial_reviews WHERE note_id=?').get(note.id);
+        return {
+          ...note,
+          content: JSON.parse(note.content),
+          reviewer_notes: review?.reviewer_notes || '',
+          checklist: review?.checklist_json ? JSON.parse(review.checklist_json) : {}
+        };
+      });
     res.json({ notes });
   });
 
