@@ -602,6 +602,12 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
   assert.equal(imageResponse.status, 200);
   assert.match(imageResponse.headers.get('content-type'), /image\/png/);
   const content = [{ type: 'heading', text: 'Test draft' }, { type: 'formula', latex: 'x^2' }, { type: 'image', assetId: uploaded.data.id }];
+  const prematureCreate = await request('/admin/content/notes', {
+    method: 'POST',
+    cookie: adminCookie,
+    body: { parentId: topic.id, title: 'Premature published note', language: 'en', content, status: 'published', syllabus_status: 'provisional' }
+  });
+  assert.equal(prematureCreate.status, 400);
   const draft = await request('/admin/content/notes', {
     method: 'POST',
     cookie: adminCookie,
@@ -611,6 +617,27 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
   assert.equal((await request('/notes')).data.notes.some((note) => note.id === draft.data.id), false);
   assert.equal((await request('/notes?search=Integration%20test%20note')).data.notes.some((note) => note.id === draft.data.id), false);
   assert.equal((await request(`/notes/${draft.data.id}`)).status, 404);
+  const prematurePublish = await request(`/admin/content/notes/${draft.data.id}`, {
+    method: 'PUT',
+    cookie: adminCookie,
+    body: { status: 'published', title: 'Edited integration test note', content }
+  });
+  assert.equal(prematurePublish.status, 400);
+  const editorialApproval = await request(`/admin/notes/${draft.data.id}/editorial`, {
+    method: 'PUT',
+    cookie: adminCookie,
+    body: {
+      editorialStatus: 'approved',
+      authoringMethod: 'ai_assisted',
+      reviewerNotes: 'Automated integration fixture approval for publication gate.',
+      checklist: {
+        academicAccuracy: true, syllabusAlignment: true, naturalLanguage: true,
+        bilingualParity: true, examplesAndSolutions: true, formulasAndDerivations: true,
+        diagramsAndLabels: true, examReadiness: true, sourceCitation: true
+      }
+    }
+  });
+  assert.equal(editorialApproval.status, 200);
   assert.equal((await request(`/admin/content/notes/${draft.data.id}`, {
     method: 'PUT',
     cookie: adminCookie,
