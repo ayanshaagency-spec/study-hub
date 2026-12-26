@@ -9,6 +9,13 @@ import { seedExamTopicGuides } from './exam-revision-guides.js';
 import { appendSemesterOneStudyBanks } from './chapter-study-bank.js';
 import { appendChapterQualityDiagrams } from './chapter-quality-additions.js';
 import { seedChemistrySemesterOne } from './chemistry-semester1.js';
+import { seedBotanySemesterOneDraft } from './botany-semester1.js';
+import { seedBotanyUnitOneDraft } from './botany-unit1.js';
+import { seedBotanyUnitThreeDraft } from './botany-unit3.js';
+import { seedBotanyUnitFourDraft } from './botany-unit4.js';
+import { seedBotanyUnitSevenDraft } from './botany-unit7.js';
+import { seedBotanyUnitSixDraft } from './botany-unit6.js';
+import { seedBotanyUnitFiveDraft } from './botany-unit5.js';
 
 assertProductionConfiguration();
 
@@ -418,5 +425,12 @@ seedSyllabusCatalog(db, universityId, courseId);
 seedSemesterOneContent(db, courseId);
 seedExamTopicGuides(db, courseId);
 seedChemistrySemesterOne(db, courseId);
+seedBotanySemesterOneDraft(db, courseId);
+seedBotanyUnitOneDraft(db, courseId);
+seedBotanyUnitThreeDraft(db, courseId);
+seedBotanyUnitFourDraft(db, courseId);
+seedBotanyUnitSevenDraft(db, courseId);
+seedBotanyUnitSixDraft(db, courseId);
+seedBotanyUnitFiveDraft(db, courseId);
 appendSemesterOneStudyBanks(db, courseId);
 appendChapterQualityDiagrams(db, courseId);
