@@ -12,7 +12,7 @@ process.env.DATABASE_PATH = path.join(tempDir, 'test.sqlite');
 process.env.ADMIN_EMAIL = 'admin@example.test';
 process.env.ADMIN_PASSWORD = 'admin-test-password-2026';
 
-const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }, { seedBotanySemesterOneDraft }, { seedBotanyUnitOneDraft }, { seedBotanyUnitThreeDraft }] = await Promise.all([
+const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog }, { seedSemesterOneContent }, { seedExamTopicGuides }, { appendSemesterOneStudyBanks }, { appendChapterQualityDiagrams }, { seedChemistrySemesterOne }, { seedBotanySemesterOneDraft }, { seedBotanyUnitOneDraft }, { seedBotanyUnitThreeDraft }, { seedBotanyUnitFourDraft }] = await Promise.all([
   import('../server/db.js'),
   import('../server/routes.js'),
   import('../server/session-store.js'),
@@ -24,7 +24,8 @@ const [{ db }, { registerRoutes }, { SQLiteSessionStore }, { seedSyllabusCatalog
   import('../server/chemistry-semester1.js'),
   import('../server/botany-semester1.js'),
   import('../server/botany-unit1.js'),
-  import('../server/botany-unit3.js')
+  import('../server/botany-unit3.js'),
+  import('../server/botany-unit4.js')
 ]);
 const { parseNotebookTable } = await import('../src/notebook-table.js');
 const { adjacentTopicNotes, localizeNotebookBlocks, localizeNotebookText } = await import('../src/note-reader.js');
@@ -82,6 +83,25 @@ test('Botany Semester 1 Unit III Phycology is seeded as an idempotent unpublishe
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Nostoc is a cyanobacterium')));
   const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
   const result = seedBotanyUnitThreeDraft(db, courseId);
+  assert.equal(result.noteId, before[0].id);
+  assert.equal(findDraft.all().length, 1);
+});
+
+test('Botany Semester 1 Unit IV Mycology is seeded as an idempotent unpublished bilingual draft', () => {
+  const findDraft = db.prepare("SELECT n.id,n.status,n.syllabus_status,n.content,s.name AS subject_name FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id JOIN subjects s ON s.id=u.subject_id WHERE n.title='Unit IV: Mycology — Bilingual Teaching Draft'");
+  const before = findDraft.all();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].subject_name, 'Botany');
+  assert.equal(before[0].status, 'draft');
+  assert.equal(before[0].syllabus_status, 'provisional');
+  const blocks = JSON.parse(before[0].content);
+  assert.ok(blocks.length >= 30);
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Saccharomyces')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Rhizopus')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Parasexuality is a non-meiotic route')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Deuteromycotina')));
+  const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
+  const result = seedBotanyUnitFourDraft(db, courseId);
   assert.equal(result.noteId, before[0].id);
   assert.equal(findDraft.all().length, 1);
 });
