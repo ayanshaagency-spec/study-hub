@@ -66,26 +66,26 @@ const unitFourBlocks = [
 export function seedBotanyUnitFourDraft(db, courseId) {
  db.exec('BEGIN IMMEDIATE');
  try {
-  const subject=db.prepare(\`SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 1' AND s.name='Botany'\`).get(courseId);
+  const subject=db.prepare(`SELECT s.id FROM subjects s JOIN semesters se ON se.id=s.semester_id JOIN academic_years y ON y.id=se.year_id WHERE y.course_id=? AND se.name='Semester 1' AND s.name='Botany'`).get(courseId);
   if(!subject) throw new Error('Missing existing B.Sc. Semester 1 Botany subject.');
-  const paper=db.prepare(\`SELECT id,verification_status FROM syllabus_papers WHERE subject_id=? AND paper_code='B040101T' AND paper_title='Microbiology & Plant Pathology' ORDER BY id LIMIT 1\`).get(subject.id);
+  const paper=db.prepare(`SELECT id,verification_status FROM syllabus_papers WHERE subject_id=? AND paper_code='B040101T' AND paper_title='Microbiology & Plant Pathology' ORDER BY id LIMIT 1`).get(subject.id);
   if(!paper || paper.verification_status!=='provisional') throw new Error('Missing or non-provisional Botany theory paper; refusing to seed an unverified Unit IV note.');
   const unitTitle='Unit IV — Mycology';
-  db.prepare(\`INSERT INTO syllabus_units(paper_id,title,position,coverage_status,source_locator) SELECT ?,?,4,'pending','FYUP Botany PDF printed p. 9 / viewer p. 6; code/session provisional' WHERE NOT EXISTS(SELECT 1 FROM syllabus_units WHERE paper_id=? AND title=?)\`).run(paper.id,unitTitle,paper.id,unitTitle);
+  db.prepare(`INSERT INTO syllabus_units(paper_id,title,position,coverage_status,source_locator) SELECT ?,?,4,'pending','FYUP Botany PDF printed p. 9 / viewer p. 6; code/session provisional' WHERE NOT EXISTS(SELECT 1 FROM syllabus_units WHERE paper_id=? AND title=?)`).run(paper.id,unitTitle,paper.id,unitTitle);
   const syllabusUnit=db.prepare('SELECT id FROM syllabus_units WHERE paper_id=? AND title=? ORDER BY id LIMIT 1').get(paper.id,unitTitle);
   for(const [title,position] of [['General characters, nutrition and life cycle',1],['Traditional fungal groups and representative genera',2],['Heterothallism, specialisation, heterokaryosis and parasexuality',3]]) {
-   db.prepare(\`INSERT INTO syllabus_topics(unit_id,title,position,coverage_status,source_locator) SELECT ?,?,?,'pending','FYUP Botany PDF printed p. 9 / viewer p. 6' WHERE NOT EXISTS(SELECT 1 FROM syllabus_topics WHERE unit_id=? AND title=?)\`).run(syllabusUnit.id,title,position,syllabusUnit.id,title);
+   db.prepare(`INSERT INTO syllabus_topics(unit_id,title,position,coverage_status,source_locator) SELECT ?,?,?,'pending','FYUP Botany PDF printed p. 9 / viewer p. 6' WHERE NOT EXISTS(SELECT 1 FROM syllabus_topics WHERE unit_id=? AND title=?)`).run(syllabusUnit.id,title,position,syllabusUnit.id,title);
   }
   const nativeUnitTitle='Unit IV: Mycology (draft)';
-  db.prepare(\`INSERT INTO units(subject_id,name,position) SELECT ?,?,4 WHERE NOT EXISTS(SELECT 1 FROM units WHERE subject_id=? AND name=?)\`).run(subject.id,nativeUnitTitle,subject.id,nativeUnitTitle);
+  db.prepare(`INSERT INTO units(subject_id,name,position) SELECT ?,?,4 WHERE NOT EXISTS(SELECT 1 FROM units WHERE subject_id=? AND name=?)`).run(subject.id,nativeUnitTitle,subject.id,nativeUnitTitle);
   const nativeUnit=db.prepare('SELECT id FROM units WHERE subject_id=? AND name=? ORDER BY id LIMIT 1').get(subject.id,nativeUnitTitle);
   const topicTitle='Teacher-prepared bilingual draft';
-  db.prepare(\`INSERT INTO topics(unit_id,name,position) SELECT ?,?,1 WHERE NOT EXISTS(SELECT 1 FROM topics WHERE unit_id=? AND name=?)\`).run(nativeUnit.id,topicTitle,nativeUnit.id,topicTitle);
+  db.prepare(`INSERT INTO topics(unit_id,name,position) SELECT ?,?,1 WHERE NOT EXISTS(SELECT 1 FROM topics WHERE unit_id=? AND name=?)`).run(nativeUnit.id,topicTitle,nativeUnit.id,topicTitle);
   const topic=db.prepare('SELECT id FROM topics WHERE unit_id=? AND name=? ORDER BY id LIMIT 1').get(nativeUnit.id,topicTitle);
   const noteTitle='Unit IV: Mycology — Bilingual Teaching Draft';
   let note=db.prepare('SELECT id,status,syllabus_status FROM notes WHERE topic_id=? AND title=? ORDER BY id LIMIT 1').get(topic.id,noteTitle);
   if(!note) {
-   const result=db.prepare(\`INSERT INTO notes(topic_id,title,language,content,status,syllabus_status) VALUES(?,?,'both',?,'draft','provisional')\`).run(topic.id,noteTitle,JSON.stringify(unitFourBlocks));
+   const result=db.prepare(`INSERT INTO notes(topic_id,title,language,content,status,syllabus_status) VALUES(?,?,'both',?,'draft','provisional')`).run(topic.id,noteTitle,JSON.stringify(unitFourBlocks));
    note={id:result.lastInsertRowid,status:'draft',syllabus_status:'provisional'};
   }
   if(note.status!=='draft'||note.syllabus_status!=='provisional') throw new Error('Existing Botany Unit IV note has a different status; refusing to overwrite it.');
