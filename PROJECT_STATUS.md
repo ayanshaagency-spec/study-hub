@@ -11,7 +11,7 @@ Last updated: 2026-12-26
 
 ## Current working branch
 - Branch: feat/zoology-semester1-unit2-notes
-- Latest implementation commit before this status update: 8974c547e2087cade51aa23eababdf71995e57bf
+- Latest implementation commit before this status update: a633dadd259f7a7efde94b8e68da2723094ae7b2
 - Work is stacked on feat/zoology-semester1-unit1-notes.
 
 ## Pull requests
@@ -39,10 +39,12 @@ Last updated: 2026-12-26
 - Zoology Semester I Unit II exists as AI-assisted draft/provisional content on this branch.
 - Zoology Semester I Unit III exists as AI-assisted draft/provisional content on this branch.
 - Zoology Semester I Unit IV exists as AI-assisted draft/provisional content on this branch.
+- Zoology Semester I Unit V exists as AI-assisted draft/provisional content on this branch; latest CI validation is pending.
 - Zoology Unit II outline: cytoskeleton (microfilaments, microtubules, intermediate filaments), mitochondria, electron transport, oxidative phosphorylation, peroxisomes and ribosomes.
 - Unit II source locator recorded as the official MSU Zoology NEP syllabus PDF, printed page 8 / viewer page 7; FYUP Semester I paper mapping is recorded separately.
 - Unit III source locator recorded as the official MSU Zoology NEP syllabus PDF, printed page 8 / viewer page 7; its four topic groups follow the official outline.
 - Unit IV source locator recorded as the official MSU Zoology NEP syllabus PDF, printed page 8 / viewer page 7; its four topic groups follow the official outline.
+- Unit V source locator recorded as the official MSU Zoology NEP syllabus PDF, printed page 8 / viewer page 7; its topic groups follow the official outline.
 - College-specific session adoption and final subject-expert review remain pending. Do not mark the content verified, approved or published.
 
 ## Validation
@@ -65,4 +67,4 @@ Last updated: 2026-12-26
 9. Do not merge PRs or deploy without explicit user authorization.
 
 ## Exact next action
-Continue on feat/zoology-semester1-unit2-notes. Inspect the official Zoology Semester I Unit V outline, record its exact source page and topics, then implement Unit V as a substantive bilingual draft with an idempotent seeder and integration test. Keep status draft/provisional; do not merge or deploy.
+Continue on feat/zoology-semester1-unit2-notes. Inspect the official Zoology Semester I Unit VI outline, record its exact source page and topics, then implement Unit VI as a substantive bilingual draft with an idempotent seeder and integration test. Keep status draft/provisional; do not merge or deploy.
