@@ -10,10 +10,17 @@ const sourceDefinitions = [
   },
   {
     key: 'chemistry',
-    documentTitle: 'FYUP Chemistry UG Syllabus 2024-25',
+    documentTitle: 'B.Sc. Chemistry FYUP-NEP syllabus (PDF session: 2022-23; legacy source)',
+    sourceUrl: 'https://msuniversity.ac.in/syllabus-new/Chemistry-B.Sc-NEP.pdf',
+    session: '2022-23',
+    notes: 'This older university Chemistry FYUP PDF contains the Semester I-VI paper table (PDF pp. 1-2) and unit/practical outlines. It is retained only as a legacy content source for provisional mapping; do not treat it as the current syllabus for 2025-26 or 2026-27. The separate Chemistry document linked from the live FYUP index as 2024-25 is recorded under chemistry_current_index and its accessible content covers Year-4 Semesters VII-VIII only. Confirm an applicable current Semester I-VI syllabus before upgrading any Chemistry record to verified.'
+  },
+  {
+    key: 'chemistry_current_index',
+    documentTitle: 'FYUP Chemistry UG syllabus 2024-25 (official index listing; Year-4 content)',
     sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760357793_f9e401170b1bfadb610a.pdf',
     session: '2024-25',
-    notes: 'The official PDF text available for review shows the course tables for Semesters VII–VIII on PDF pp. 2–3 and detailed Year 4 courses beginning on p. 4. It does not expose Semester I–VI paper titles, codes, practicals, units, or topics. Semester 1 Chemistry remains pending; no syllabus content has been inferred.'
+    notes: 'This is the Chemistry PDF currently linked from the official FYUP index under 2024-25. Its visible paper table covers Year-4 Semesters VII-VIII; it does not provide the Semester I-VI sequence needed for this catalogue. Retain as an official listed source but do not use it to verify Semesters I-VI.'
   },
   {
     key: 'physics',
@@ -69,6 +76,24 @@ const provisionalPaperDefinitions = {
     { semester: 6, title: 'Solid State & Nuclear Physics', code: '0620101', type: 'theory', locator: 'PDF pp. 3, 7' },
     { semester: 6, title: 'Analog & Digital Principles & Applications', code: '0620102', type: 'theory', locator: 'PDF pp. 3, 7' },
     { semester: 6, title: 'Analog & Digital Circuits', code: '0620180', type: 'practical', locator: 'PDF pp. 3, 7' }
+  ],
+  chemistry: [
+    { semester: 1, title: 'Fundamentals of Chemistry', code: '0120201', type: 'theory', locator: 'PDF pp. 1–2' , note: 'Course code B020101T; legacy 2022-23 source only.' },
+    { semester: 1, title: 'Quantitative Analysis', code: '0120280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020102P; legacy 2022-23 source only.' },
+    { semester: 2, title: 'Bioorganic and Medicinal Chemistry', code: '0220201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020201T; legacy 2022-23 source only.' },
+    { semester: 2, title: 'Biochemical Analysis', code: '0220280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020202P; legacy 2022-23 source only.' },
+    { semester: 3, title: 'Chemical Dynamics & Coordination Chemistry', code: '0320201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020301T; legacy 2022-23 source only.' },
+    { semester: 3, title: 'Physical Analysis', code: '0320280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020302P; legacy 2022-23 source only.' },
+    { semester: 4, title: 'Quantum Mechanics and Analytical Techniques', code: '0420201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020401T; legacy 2022-23 source only.' },
+    { semester: 4, title: 'Instrumental Analysis', code: '0420280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020402P; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Organic Synthesis-A', code: '0520201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020501T; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Rearrangements and Chemistry of Group Elements', code: '0520202', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020502T; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Qualitative Analysis', code: '0520280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020503P; legacy 2022-23 source only.' },
+    { semester: 5, title: 'Research Project', code: '0520265', type: 'project', locator: 'PDF pp. 1–2', note: 'Course code B020504R; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Organic Synthesis-B', code: '0620201', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020601T; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Chemical Energetics and Radiochemistry', code: '0620202', type: 'theory', locator: 'PDF pp. 1–2', note: 'Course code B020602T; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Analytical Methods', code: '0620280', type: 'practical', locator: 'PDF pp. 1–2', note: 'Course code B020603P; legacy 2022-23 source only.' },
+    { semester: 6, title: 'Research Project', code: '0620265', type: 'project', locator: 'PDF pp. 1–2', note: 'Course code B020604R; legacy 2022-23 source only.' }
   ],
   botany: [
     { semester: 1, title: 'Microbiology & Plant Pathology', code: 'B040101T', type: 'theory', locator: 'PDF p. 2' },
