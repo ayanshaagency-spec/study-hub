@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { createHash } from 'node:crypto';
+import { validateEditorialReview } from './note-editorial.js';
 
 const resources = {
   universities: { table: 'universities', fields: ['name', 'location'] },
@@ -13,6 +14,9 @@ const resources = {
 };
 
 const noteSelect = `SELECT n.id,n.topic_id,n.title,n.language,n.content,n.status,n.syllabus_status,n.updated_at,
+  COALESCE(editorial.editorial_status,'draft') AS editorial_status,
+  COALESCE(editorial.authoring_method,'unknown') AS authoring_method,
+  editorial.reviewer_notes,editorial.reviewed_at,editorial.approved_at,
   COALESCE(st.title,t.name) AS topic_name,COALESCE(su.title,u.name) AS unit_name,
   COALESCE(linked_subject.name,s.name) AS subject_name,s.id AS subject_id
   FROM notes n JOIN topics t ON t.id=n.topic_id JOIN units u ON u.id=t.unit_id
@@ -25,7 +29,8 @@ const noteSelect = `SELECT n.id,n.topic_id,n.title,n.language,n.content,n.status
   LEFT JOIN syllabus_topics st ON st.id=note_resource.topic_id
   LEFT JOIN syllabus_units su ON su.id=st.unit_id
   LEFT JOIN syllabus_papers linked_paper ON linked_paper.id=su.paper_id
-  LEFT JOIN subjects linked_subject ON linked_subject.id=linked_paper.subject_id`;
+  LEFT JOIN subjects linked_subject ON linked_subject.id=linked_paper.subject_id
+  LEFT JOIN note_editorial_reviews editorial ON editorial.note_id=n.id`;
 
 function requireUser(req, res, next) {
   if (!req.session.user) return res.status(401).json({ error: 'Please sign in to continue.' });
@@ -166,7 +171,30 @@ export function registerRoutes(app, db) {
     attempts INTEGER NOT NULL,
     window_started_at INTEGER NOT NULL,
     blocked_until INTEGER NOT NULL DEFAULT 0
-  );`);
+  );
+  CREATE TABLE IF NOT EXISTS note_editorial_reviews (
+    note_id INTEGER PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
+    editorial_status TEXT NOT NULL DEFAULT 'draft' CHECK(editorial_status IN ('draft','reviewed','approved')),
+    authoring_method TEXT NOT NULL DEFAULT 'unknown' CHECK(authoring_method IN ('ai_assisted','human_authored','mixed','unknown')),
+    reviewer_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    reviewer_notes TEXT NOT NULL DEFAULT '',
+    checklist_json TEXT NOT NULL DEFAULT '{}',
+    reviewed_at TEXT,
+    approved_at TEXT,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+  CREATE TABLE IF NOT EXISTS note_editorial_history (
+    id INTEGER PRIMARY KEY,
+    note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+    previous_status TEXT,
+    new_status TEXT NOT NULL,
+    authoring_method TEXT NOT NULL,
+    reviewer_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    reviewer_notes TEXT NOT NULL DEFAULT '',
+    checklist_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+  CREATE INDEX IF NOT EXISTS idx_note_editorial_history_note ON note_editorial_history(note_id, id DESC);`);
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
 
@@ -893,6 +921,66 @@ export function registerRoutes(app, db) {
     const result = db.prepare('DELETE FROM syllabus_resources WHERE id=?').run(Number(req.params.id));
     if (!result.changes) return res.status(404).json({ error: 'Syllabus resource link not found.' });
     res.json({ ok: true });
+  });
+
+  app.get('/api/admin/note-editorial', requireAdmin, (req, res) => {
+    const allowed = ['draft', 'reviewed', 'approved'];
+    const status = req.query.status;
+    if (status && !allowed.includes(status)) return res.status(400).json({ error: 'Invalid editorial status filter.' });
+    const conditions = [];
+    const values = [];
+    if (status) {
+      conditions.push("COALESCE(editorial.editorial_status,'draft')=?");
+      values.push(status);
+    }
+    if (req.query.subjectId !== undefined && req.query.subjectId !== '') {
+      if (!positiveId(req.query.subjectId)) return res.status(400).json({ error: 'Invalid subject filter.' });
+      conditions.push('s.id=?');
+      values.push(Number(req.query.subjectId));
+    }
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const notes = db.prepare(`${noteSelect} ${where} ORDER BY editorial.updated_at DESC,n.updated_at DESC,n.id DESC`)
+      .all(...values)
+      .map((note) => ({ ...note, content: JSON.parse(note.content), checklist: note.checklist_json ? JSON.parse(note.checklist_json) : {} }));
+    res.json({ notes });
+  });
+
+  app.get('/api/admin/note-editorial/:noteId/history', requireAdmin, (req, res) => {
+    const noteId = Number(req.params.noteId);
+    if (!positiveId(noteId)) return res.status(400).json({ error: 'Invalid note id.' });
+    if (!db.prepare('SELECT id FROM notes WHERE id=?').get(noteId)) return res.status(404).json({ error: 'Note not found.' });
+    const history = db.prepare(`SELECT h.id,h.previous_status,h.new_status,h.authoring_method,h.reviewer_notes,
+      h.checklist_json,h.created_at,u.name AS reviewer_name
+      FROM note_editorial_history h LEFT JOIN users u ON u.id=h.reviewer_id
+      WHERE h.note_id=? ORDER BY h.id DESC`).all(noteId)
+      .map((item) => ({ ...item, checklist: JSON.parse(item.checklist_json) }));
+    res.json({ history });
+  });
+
+  app.put('/api/admin/notes/:noteId/editorial', requireAdmin, (req, res) => {
+    const noteId = Number(req.params.noteId);
+    if (!positiveId(noteId)) return res.status(400).json({ error: 'Invalid note id.' });
+    if (!db.prepare('SELECT id FROM notes WHERE id=?').get(noteId)) return res.status(404).json({ error: 'Note not found.' });
+    const validation = validateEditorialReview(req.body ?? {});
+    if (validation.error) return res.status(400).json({ error: validation.error });
+    const { editorialStatus, authoringMethod, reviewerNotes, checklist } = validation.value;
+    const checklistJson = JSON.stringify(checklist);
+    const current = db.prepare('SELECT editorial_status FROM note_editorial_reviews WHERE note_id=?').get(noteId);
+    db.prepare(`INSERT INTO note_editorial_reviews(
+      note_id,editorial_status,authoring_method,reviewer_id,reviewer_notes,checklist_json,reviewed_at,approved_at,updated_at
+    ) VALUES(?,?,?,?,?,?,CASE WHEN ? IN ('reviewed','approved') THEN CURRENT_TIMESTAMP ELSE NULL END,
+      CASE WHEN ?='approved' THEN CURRENT_TIMESTAMP ELSE NULL END,CURRENT_TIMESTAMP)
+    ON CONFLICT(note_id) DO UPDATE SET editorial_status=excluded.editorial_status,
+      authoring_method=excluded.authoring_method,reviewer_id=excluded.reviewer_id,
+      reviewer_notes=excluded.reviewer_notes,checklist_json=excluded.checklist_json,
+      reviewed_at=excluded.reviewed_at,approved_at=excluded.approved_at,updated_at=CURRENT_TIMESTAMP`)
+      .run(noteId, editorialStatus, authoringMethod, req.session.user.id, reviewerNotes, checklistJson,
+        editorialStatus, editorialStatus);
+    db.prepare(`INSERT INTO note_editorial_history(
+      note_id,previous_status,new_status,authoring_method,reviewer_id,reviewer_notes,checklist_json
+    ) VALUES(?,?,?,?,?,?,?)`).run(noteId, current?.editorial_status ?? null, editorialStatus,
+      authoringMethod, req.session.user.id, reviewerNotes, checklistJson);
+    res.json({ ok: true, noteId, editorialStatus, authoringMethod });
   });
 
   app.get('/api/notes', (req, res) => {
