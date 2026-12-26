@@ -23,6 +23,20 @@ const sourceDefinitions = [
     notes: 'This is the Chemistry PDF currently linked from the official FYUP index under 2024-25. Its visible paper table covers Year-4 Semesters VII-VIII; it does not provide the Semester I-VI sequence needed for this catalogue. Retain as an official listed source but do not use it to verify Semesters I-VI.'
   },
   {
+    key: 'chemistry_nep_2024_25',
+    documentTitle: 'Chemistry B.Sc. NEP syllabus (official 2024-25 UG page)',
+    sourceUrl: 'https://msuniversity.ac.in/syllabus-new/Chemistry-B.Sc-NEP.pdf',
+    session: '2024-25 (official NEP-2020 page listing)',
+    notes: 'The university Syllabus 2024-25 (w.e.f. session 2023-24) page links Chemistry-B.Sc-NEP. Its paper tables identify Semester I–VI course titles/codes and course eligibility. Recheck the exact PDF cover/effective date and college adoption notice before assigning this as the current FYUP core syllabus; keep distinct from the FYUP index Year-4 document.'
+  },
+  {
+    key: 'botany_nep_2024_25',
+    documentTitle: 'Botany UG syllabus (official 2024-25 / w.e.f. 2023-24)',
+    sourceUrl: 'https://msuniversity.ac.in/syllabus-new/2024-25/U.G%20Botnay.pdf',
+    session: '2024-25 (official page w.e.f. session 2023-24)',
+    notes: 'The university Syllabus 2024-25 page lists this separate Botany UG file. It contains year/semester structure and content not identical in title layout to the FYUP index Botany PDF. Preserve as a separate source and compare paper codes, academic level, and course structure before merging any data into the FYUP catalogue.'
+  },
+  {
     key: 'physics',
     documentTitle: 'FYUP Physics 2025-26',
     sourceUrl: 'https://msuniversity.ac.in/uploads/pdflist/pdf/1760358267_f4469f4647e21de1c098.pdf',
