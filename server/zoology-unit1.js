@@ -52,7 +52,7 @@ export function seedZoologyUnitOneDraft(db, courseId) {
       WHERE y.course_id=? AND se.name='Semester 1' AND s.name='Zoology'`).get(courseId);
     if (!subject) throw new Error('Missing existing B.Sc. Semester 1 Zoology subject.');
     const paper = db.prepare(`SELECT id,verification_status FROM syllabus_papers
-      WHERE subject_id=? AND paper_code='B050101T' AND paper_title='Cytology, Genetics and Infectious Diseases' ORDER BY id LIMIT 1`).get(subject.id);
+      WHERE subject_id=? AND paper_code='0120501' AND paper_title='Cytology, Genetics and Infectious Diseases' ORDER BY id LIMIT 1`).get(subject.id);
     if (!paper || !['provisional','verified'].includes(paper.verification_status)) {
       throw new Error('Missing Zoology Semester I theory paper; refusing to seed an unlinked Unit I note.');
     }
