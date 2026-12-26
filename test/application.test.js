@@ -93,6 +93,7 @@ async function request(pathname, { method = 'GET', body, cookie } = {}) {
   return {
     status: response.status,
     data: await response.json(),
+    retryAfter: response.headers.get('retry-after'),
     cookie: setCookie?.split(';')[0] || cookie
   };
 }
@@ -848,4 +849,21 @@ test('authentication rejects anonymous admin access and destroys logged-out sess
   assert.equal((await request('/admin/content/notes', { cookie: login.cookie })).status, 403);
   assert.equal((await request('/auth/logout', { method: 'POST', cookie: login.cookie })).status, 200);
   assert.equal((await request('/auth/me', { cookie: login.cookie })).data.user, null);
+});
+
+
+test('login attempts are rate-limited with a retry hint', async () => {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const response = await request('/auth/login', {
+      method: 'POST',
+      body: { email: 'missing@example.test', password: 'incorrect-password' }
+    });
+    assert.equal(response.status, 401);
+  }
+  const blocked = await request('/auth/login', {
+    method: 'POST',
+    body: { email: 'missing@example.test', password: 'incorrect-password' }
+  });
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.retryAfter) > 0);
 });

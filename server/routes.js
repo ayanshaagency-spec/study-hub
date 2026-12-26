@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { createHash } from 'node:crypto';
 
 const resources = {
   universities: { table: 'universities', fields: ['name', 'location'] },
@@ -121,10 +122,60 @@ function validatePaperVerification({ verificationStatus, paperTitle, academicSes
   return null;
 }
 
+const authRateLimitPolicies = {
+  login: { maxAttempts: 10, windowMs: 15 * 60 * 1000, blockMs: 15 * 60 * 1000 },
+  register: { maxAttempts: 5, windowMs: 60 * 60 * 1000, blockMs: 60 * 60 * 1000 }
+};
+
+function authRateLimitKey(req, action) {
+  const clientAddress = req.ip || req.socket?.remoteAddress || 'unknown';
+  return createHash('sha256').update(`${action}:${clientAddress}`).digest('hex');
+}
+
+function consumeAuthAttempt(db, req, action) {
+  const policy = authRateLimitPolicies[action];
+  const key = authRateLimitKey(req, action);
+  const now = Date.now();
+  const current = db.prepare('SELECT attempts,window_started_at,blocked_until FROM auth_rate_limits WHERE bucket_key=?').get(key);
+
+  if (current?.blocked_until > now) {
+    return Math.max(1, Math.ceil((current.blocked_until - now) / 1000));
+  }
+
+  if (!current || now - current.window_started_at >= policy.windowMs) {
+    db.prepare(`INSERT INTO auth_rate_limits(bucket_key,attempts,window_started_at,blocked_until)
+      VALUES(?,1,?,0) ON CONFLICT(bucket_key) DO UPDATE SET
+      attempts=1,window_started_at=excluded.window_started_at,blocked_until=0`).run(key, now);
+    return 0;
+  }
+
+  const attempts = current.attempts + 1;
+  const blockedUntil = attempts > policy.maxAttempts ? now + policy.blockMs : 0;
+  db.prepare('UPDATE auth_rate_limits SET attempts=?,blocked_until=? WHERE bucket_key=?')
+    .run(attempts, blockedUntil, key);
+  return blockedUntil ? Math.ceil(policy.blockMs / 1000) : 0;
+}
+
+function clearAuthAttempts(db, req, action) {
+  db.prepare('DELETE FROM auth_rate_limits WHERE bucket_key=?').run(authRateLimitKey(req, action));
+}
+
 export function registerRoutes(app, db) {
+  db.exec(`CREATE TABLE IF NOT EXISTS auth_rate_limits (
+    bucket_key TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL,
+    window_started_at INTEGER NOT NULL,
+    blocked_until INTEGER NOT NULL DEFAULT 0
+  );`);
+
   app.get('/api/health', (req, res) => res.json({ ok: true }));
 
   app.post('/api/auth/register', async (req, res, next) => {
+    const retryAfter = consumeAuthAttempt(db, req, 'register');
+    if (retryAfter) {
+      res.set('Retry-After', String(retryAfter));
+      return res.status(429).json({ error: 'Too many registration attempts. Please try again later.' });
+    }
     try {
       const { name, email, password } = req.body ?? {};
       if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 100) {
@@ -152,6 +203,11 @@ export function registerRoutes(app, db) {
   });
 
   app.post('/api/auth/login', async (req, res, next) => {
+    const retryAfter = consumeAuthAttempt(db, req, 'login');
+    if (retryAfter) {
+      res.set('Retry-After', String(retryAfter));
+      return res.status(429).json({ error: 'Too many sign-in attempts. Please try again later.' });
+    }
     try {
       const { email, password } = req.body ?? {};
       if (typeof email !== 'string' || typeof password !== 'string') {
@@ -164,6 +220,7 @@ export function registerRoutes(app, db) {
       req.session.regenerate((error) => {
         if (error) return next(error);
         req.session.user = cleanUser(user);
+        clearAuthAttempts(db, req, 'login');
         return res.json({ user: req.session.user });
       });
     } catch (error) {
