@@ -136,7 +136,7 @@ test('Botany Semester 1 Unit VI plant pathology is seeded as an idempotent unpub
   assert.equal(before[0].syllabus_status, 'provisional');
   const blocks = JSON.parse(before[0].content);
   assert.ok(blocks.length >= 30);
-  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Primary inoculum')));
+  assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Primary / प्राथमिक')));
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Phytoalexins')));
   assert.ok(blocks.some((block) => block.type === 'heading' && block.text.includes('Bordeaux mixture')));
   const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
