@@ -12,6 +12,7 @@ import { seedChemistrySemesterOne } from './chemistry-semester1.js';
 import { seedBotanySemesterOneDraft } from './botany-semester1.js';
 import { seedBotanyUnitOneDraft } from './botany-unit1.js';
 import { seedBotanyUnitThreeDraft } from './botany-unit3.js';
+import { seedBotanyUnitFourDraft } from './botany-unit4.js';
 
 assertProductionConfiguration();
 
@@ -424,5 +425,6 @@ seedChemistrySemesterOne(db, courseId);
 seedBotanySemesterOneDraft(db, courseId);
 seedBotanyUnitOneDraft(db, courseId);
 seedBotanyUnitThreeDraft(db, courseId);
+seedBotanyUnitFourDraft(db, courseId);
 appendSemesterOneStudyBanks(db, courseId);
 appendChapterQualityDiagrams(db, courseId);
