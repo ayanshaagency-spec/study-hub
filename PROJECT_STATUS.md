@@ -73,3 +73,16 @@ Last updated: 2026-12-26
 
 ## Exact next action
 Continue on feat/zoology-semester1-unit2-notes. Complete the official Zoology Semester I Cell Biology & Cytogenetics Lab practical manual from the practical syllabus pages, with objective, apparatus, principle, procedure, observations, precautions, viva and diagrams. Then continue Semester II theory and practicals. Keep all new material draft/provisional; do not merge or deploy.
+
+
+## Latest continuation — Zoology Semester I practical manual
+- Confirmed the previously pending integration CI run #76 (run ID 51937769659) completed successfully for the earlier combined stack.
+- Added `server/zoology-practicals-semester1.js` with an AI-assisted bilingual practical-manual draft for the official Semester I practical paper `0120580` (course code `B050102P`), titled `Cell Biology and Cytogenetics Lab`.
+- The manual covers all four official practical units: microscopy/cell types/mitosis/meiosis/permeability; parasite slides and slide preparation; Drosophila/polytene chromosomes/karyotype/pedigree; and virtual laboratory activities.
+- Added objective, principle, materials, procedure, blank observation templates, result prompts, precautions, viva questions and diagram guidance where relevant. No fabricated observations or numeric results are included.
+- Explicitly preserves virtual/optional and image-based/optional caveats for the syllabus activities.
+- Wired the seeder into `server/db.js`; the seeder links only to the existing paper code `0120580`, is transactional/idempotent, and refuses to overwrite a note whose status is no longer draft/provisional.
+- Added an integration test checking four-unit coverage, paper mapping, draft/provisional status and idempotence.
+- Latest branch commit: `d66c236a5a202969840f8bc7d3bec402950029ed`.
+- A workflow run has not yet appeared for this latest commit in the GitHub Actions run lookup. Do not report the new manual's tests/build as passed until CI runs and succeeds.
+- No PR was merged; no deployment, production DB operation, or student-data change was performed.
