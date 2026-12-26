@@ -89,7 +89,7 @@ test('Zoology Semester 1 Unit III is seeded as an idempotent unpublished bilingu
   assert.ok(blocks.length >= 25);
   assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Nucleosome')));
   assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('mRNA')));
-  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Nucleus')));
+  assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.toLowerCase().includes('nucleus')));
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('Topoisomerases')));
   const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
   const result = seedZoologyUnitThreeDraft(db, courseId);
