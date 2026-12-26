@@ -19,11 +19,11 @@ test('accepts explicitly opted-in ephemeral free-dev storage', () => {
   }));
 });
 
-test('rejects missing explicit ephemeral opt-in when database is not persistent', () => {
-  assert.doesNotThrow(() => assertProductionConfiguration({
+test('requires explicit opt-in for temporary storage paths', () => {
+  assert.throws(() => assertProductionConfiguration({
     ...base,
     STUDY_HUB_EPHEMERAL_DEV: 'false'
-  }));
+  }), /STUDY_HUB_EPHEMERAL_DEV/);
 });
 
 test('still rejects weak session secrets in ephemeral mode', () => {
