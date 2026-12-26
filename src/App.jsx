@@ -508,7 +508,7 @@ function AdminPage() {
 
   return <>
     <PageTitle eyebrow="CONTENT STUDIO" title="Build the learning path." description="Organize courses and create clear, notebook-style learning notes." actions={<button className="primary-button" onClick={startNew}><Plus size={17} /> Add {resource === 'notes' ? 'note' : resourceInfo[resource].label.slice(0, -1).toLowerCase()}</button>} />
-    <div className="admin-tabs"><button className={tab === 'content' ? 'active' : ''} onClick={() => setTab('content')}>Course content</button><button className={tab === 'questions' ? 'active' : ''} onClick={() => setTab('questions')}>Practice questions</button></div>
+    <div className="admin-tabs"><button className={tab === 'content' ? 'active' : ''} onClick={() => setTab('content')}>Course content</button><button className={tab === 'questions' ? 'active' : ''} onClick={() => setTab('questions')}>Practice questions</button><button className={tab === 'editorial' ? 'active' : ''} onClick={() => setTab('editorial')}>Notes review</button></div>
     {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice('')}><X size={15} /></button></div>}
     {tab === 'content' ? <div className="admin-layout">
       <section className="admin-list-panel"><div className="admin-resource-select"><label htmlFor="resource">CONTENT TYPE</label><div className="select-wrap"><select id="resource" value={resource} onChange={(e) => setResource(e.target.value)}>{Object.entries(resourceInfo).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}</select><ChevronDown size={16} /></div></div>
@@ -529,9 +529,104 @@ function AdminPage() {
             <div className="editor-actions"><button type="button" className="secondary-button" onClick={() => setEditing(null)}>Cancel</button><button className="primary-button" disabled={busy}>{busy ? 'Saving…' : editing === 'new' ? 'Create item' : 'Save changes'}<Check size={16} /></button></div>
           </form>}
       </section>
-    </div> : <QuestionAdmin />}
+    </div> : tab === 'questions' ? <QuestionAdmin /> : <NoteEditorialReview />}
     <p className="admin-disclaimer">University syllabus status is editorial metadata. Do not mark material verified until checked against a current official syllabus document.</p>
   </>;
+}
+
+function NoteEditorialReview() {
+  const [notes, setNotes] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [history, setHistory] = useState([]);
+  const [editorialStatus, setEditorialStatus] = useState('draft');
+  const [authoringMethod, setAuthoringMethod] = useState('unknown');
+  const [reviewerNotes, setReviewerNotes] = useState('');
+  const [checklist, setChecklist] = useState({});
+  const [filter, setFilter] = useState('all');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const checks = [
+    ['academicAccuracy', 'Academic accuracy'],
+    ['syllabusAlignment', 'Syllabus alignment'],
+    ['naturalLanguage', 'Natural, understandable language'],
+    ['bilingualParity', 'Hindi and English parity'],
+    ['examplesAndSolutions', 'Worked examples and solutions'],
+    ['formulasAndDerivations', 'Formulas and derivations'],
+    ['diagramsAndLabels', 'Diagrams and labels'],
+    ['examReadiness', 'Exam readiness'],
+    ['sourceCitation', 'Source citations and page locators']
+  ];
+  const selected = notes.find((note) => String(note.id) === String(selectedId));
+
+  async function loadNotes() {
+    const query = filter === 'all' ? '' : `?status=${encodeURIComponent(filter)}`;
+    const result = await api(`/admin/note-editorial${query}`);
+    setNotes(result.notes);
+    setSelectedId((current) => result.notes.some((note) => String(note.id) === String(current))
+      ? current : String(result.notes[0]?.id || ''));
+  }
+
+  useEffect(() => { loadNotes().catch((err) => setNotice(errorMessage(err))); }, [filter]);
+  useEffect(() => {
+    if (!selected) {
+      setHistory([]);
+      setChecklist({});
+      setEditorialStatus('draft');
+      setAuthoringMethod('unknown');
+      setReviewerNotes('');
+      return;
+    }
+    setEditorialStatus(selected.editorial_status || 'draft');
+    setAuthoringMethod(selected.authoring_method || 'unknown');
+    setReviewerNotes(selected.reviewer_notes || '');
+    setChecklist(selected.checklist || {});
+    api(`/admin/note-editorial/${selected.id}/history`)
+      .then(({ history: entries }) => setHistory(entries))
+      .catch((err) => setNotice(errorMessage(err)));
+  }, [selectedId, notes]);
+
+  async function saveReview(event) {
+    event.preventDefault();
+    if (!selected) return;
+    setBusy(true);
+    setNotice('');
+    try {
+      await api(`/admin/notes/${selected.id}/editorial`, {
+        method: 'PUT',
+        body: JSON.stringify({ editorialStatus, authoringMethod, reviewerNotes, checklist })
+      });
+      await loadNotes();
+      const result = await api(`/admin/note-editorial/${selected.id}/history`);
+      setHistory(result.history);
+      setNotice('Editorial review saved. Publication and syllabus verification remain separate.');
+    } catch (err) { setNotice(errorMessage(err)); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="admin-layout">
+    <section className="admin-list-panel">
+      <div className="admin-resource-select"><label htmlFor="editorial-filter">REVIEW STATUS</label><div className="select-wrap"><select id="editorial-filter" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All notes</option><option value="draft">Draft</option><option value="reviewed">Reviewed</option><option value="approved">Approved</option></select><ChevronDown size={16} /></div></div>
+      <div className="admin-list-heading"><strong>Notes awaiting or completing review</strong><span>{notes.length}</span></div>
+      {notes.length ? notes.map((note) => <button type="button" className={`admin-item admin-item-main ${String(note.id) === String(selectedId) ? 'chosen' : ''}`} key={note.id} onClick={() => setSelectedId(String(note.id))}>
+        <span className="admin-item-title">{note.title}</span>
+        <small>{note.subject_name} · {note.unit_name} · {note.editorial_status}</small>
+      </button>) : <p className="empty-mini">No notes match this filter.</p>}
+    </section>
+    <section className="admin-editor-panel">
+      {!selected ? <div className="editor-empty"><div className="editor-empty-icon"><BookOpen /></div><h3>Select a note to review.</h3><p>Existing notes begin as editorial drafts until an administrator reviews them.</p></div> :
+        <form onSubmit={saveReview} className="admin-form">
+          <div className="editor-form-header"><div><span className="eyebrow">TEACHER-QUALITY REVIEW</span><h2>{selected.title}</h2><p>{selected.subject_name} · {selected.unit_name} · {selected.topic_name}</p></div></div>
+          <label>Content provenance<select value={authoringMethod} onChange={(event) => setAuthoringMethod(event.target.value)}><option value="unknown">Unknown — not yet confirmed</option><option value="ai_assisted">AI-assisted draft</option><option value="mixed">Human and AI collaboration</option><option value="human_authored">Human-authored</option></select></label>
+          <label>Editorial status<select value={editorialStatus} onChange={(event) => setEditorialStatus(event.target.value)}><option value="draft">Draft — not reviewed</option><option value="reviewed">Reviewed — all checks passed</option><option value="approved">Approved — all checks passed and reviewer note supplied</option></select></label>
+          <div className="editor-content-label"><div><strong>Academic and editorial checklist</strong><p>Mark each item only after checking the actual note content and its source.</p></div><span>{checks.filter(([key]) => checklist[key] === true).length}/9</span></div>
+          <div className="quiz-options">{checks.map(([key, label]) => <label key={key} className={checklist[key] ? 'selected-option' : ''}><input type="checkbox" checked={checklist[key] === true} onChange={(event) => setChecklist((current) => ({ ...current, [key]: event.target.checked }))} /><span>{label}</span></label>)}</div>
+          <label>Reviewer notes<textarea rows="4" value={reviewerNotes} onChange={(event) => setReviewerNotes(event.target.value)} placeholder="Record what was checked, corrected or still needs attention." /></label>
+          <div className="editor-actions"><button className="primary-button" disabled={busy}>{busy ? 'Saving…' : 'Save review'}<Check size={16} /></button></div>
+          <div className="editor-content-label"><div><strong>Review history</strong><p>Previous review decisions and their provenance.</p></div><span>{history.length} entries</span></div>
+          {history.length ? history.map((entry) => <div className="admin-item" key={entry.id}><span className="admin-item-title">{entry.new_status} · {entry.authoring_method}</span><small>{entry.reviewer_name || 'Administrator'} · {new Date(entry.created_at).toLocaleString()}</small>{entry.reviewer_notes && <p>{entry.reviewer_notes}</p>}</div>) : <p className="empty-mini">No review history yet.</p>}
+        </form>}
+    </section>
+  </div>;
 }
 
 function QuestionAdmin() {
