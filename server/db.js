@@ -9,6 +9,7 @@ import { seedExamTopicGuides } from './exam-revision-guides.js';
 import { appendSemesterOneStudyBanks } from './chapter-study-bank.js';
 import { appendChapterQualityDiagrams } from './chapter-quality-additions.js';
 import { seedChemistrySemesterOne } from './chemistry-semester1.js';
+import { seedBotanySemesterOneDraft } from './botany-semester1.js';
 
 assertProductionConfiguration();
 
@@ -418,5 +419,6 @@ seedSyllabusCatalog(db, universityId, courseId);
 seedSemesterOneContent(db, courseId);
 seedExamTopicGuides(db, courseId);
 seedChemistrySemesterOne(db, courseId);
+seedBotanySemesterOneDraft(db, courseId);
 appendSemesterOneStudyBanks(db, courseId);
 appendChapterQualityDiagrams(db, courseId);
