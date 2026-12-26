@@ -646,8 +646,8 @@ test('student and admin workflows persist auth, notes, bookmarks, progress, and 
 
   const syllabusAdmin = await request('/admin/syllabus', { cookie: adminCookie });
   assert.ok(syllabusAdmin.data.papers.length > 18);
-  assert.equal(new Set(syllabusAdmin.data.papers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 18);
-  assert.equal(syllabusAdmin.data.sources.length, 4);
+  assert.equal(new Set(syllabusAdmin.data.papers.map((paper) => `${paper.semester_id}:${paper.subject_name}`)).size, 30);
+  assert.equal(syllabusAdmin.data.sources.length, 8);
   const mathPaper = syllabusAdmin.data.papers.find((paper) => paper.subject_name === 'Mathematics' && paper.semester_name === 'Semester 1');
   const mathCourseId = db.prepare(`SELECT y.course_id FROM subjects s JOIN semesters se ON se.id=s.semester_id
     JOIN academic_years y ON y.id=se.year_id WHERE s.id=?`).get(mathPaper.subject_id).course_id;
