@@ -171,7 +171,7 @@ test('Zoology Semester 1 Unit VII is seeded as an idempotent unpublished bilingu
   assert.ok(blocks.some((block) => block.type === 'table' && block.text.includes('Trisomy')));
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('X-linked recessive')));
   assert.ok(blocks.some((block) => block.type === 'diagram' && block.title.includes('Pedigree')));
-  assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('nondisjunction')));
+  assert.ok(blocks.some((block) => block.type === 'text' && block.text.toLowerCase().includes('nondisjunction')));
   const courseId = db.prepare("SELECT c.id FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.name='B.Sc.' AND u.name='MAA SHAKUMBHARI UNIVERSITY, SAHARANPUR'").get().id;
   const result = seedZoologyUnitSevenDraft(db, courseId);
   assert.equal(result.noteId, before[0].id);
