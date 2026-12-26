@@ -1,0 +1,27 @@
+# FREE-FOR-DEV preview only. This service has ephemeral local storage.
+# SQLite data and local backup snapshots can be lost on restart/redeploy.
+services:
+  - type: web
+    name: study-hub-dev
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STUDY_HUB_EPHEMERAL_DEV
+        value: "true"
+      - key: DATABASE_PATH
+        value: /tmp/study-hub-dev.sqlite
+      - key: DATABASE_BACKUP_DIR
+        value: /tmp/study-hub-dev-backups
+      - key: SESSION_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
