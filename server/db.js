@@ -266,7 +266,7 @@ const subjectId = getOrCreate('SELECT id FROM subjects WHERE semester_id=? AND n
 db.prepare("UPDATE subjects SET code='' WHERE id=? AND code='MAT-PROV'").run(subjectId);
 for (const semester of db.prepare(`SELECT se.id,se.name FROM semesters se JOIN academic_years y ON y.id=se.year_id
   WHERE y.course_id=? ORDER BY se.name`).all(courseId)) {
-  for (const subject of ['Mathematics', 'Chemistry', 'Physics']) {
+  for (const subject of ['Mathematics', 'Chemistry', 'Physics', 'Botany', 'Zoology']) {
     db.prepare('INSERT OR IGNORE INTO subjects(semester_id,name) VALUES(?,?)').run(semester.id, subject);
   }
 }
