@@ -11,7 +11,7 @@ Last updated: 2026-12-26
 
 ## Current working branch
 - Branch: feat/zoology-semester1-unit2-notes
-- Latest implementation commit before this status update: 74b1c595f9ef1ccc81dfdbef5a2cf474bd1e6902
+- Latest implementation commit before this status update: 8c8c9865567e4cba8bb556b32e65bb4906268368
 - Work is stacked on feat/zoology-semester1-unit1-notes.
 
 ## Pull requests
