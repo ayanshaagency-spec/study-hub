@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, "chore/free-tier-ci-baseline"]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
